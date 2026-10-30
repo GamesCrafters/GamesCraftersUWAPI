@@ -7,7 +7,8 @@ us: a solver that is up but can no longer read its solved data.
 
 Canary answers were verified against the live API on 2026-10-29. If a canary
 game is removed or re-solved on purpose, update CANARIES in the same change.
-The response format is specified in GamesCraftersStatus/docs/DATA_FORMATS.md.
+The response format is specified in GamesCraftersStatus/docs/DATA_FORMATS.md, and
+the design and troubleshooting are in GamesCraftersStatus/docs/HEALTH.md.
 """
 import threading
 import time
