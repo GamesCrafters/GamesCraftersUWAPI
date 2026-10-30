@@ -161,9 +161,9 @@ This file sets up the server and runs it from the given port in main.
 - `/health/` :
   - Reports whether each solver backend (GamesmanClassic, GamesmanOne, GamesmanPuzzles, GamesmanPy) can serve solved data. Used by the GamesCrafters status page. The code is in `health.py`.
     - For each backend it checks that the solver answers its own `/health`, then runs one known-answer query (a canary) through the same code the `positions` route uses, and compares the position value and remoteness with the expected answer in `health.py`'s `CANARIES`. If a canary game is removed or re-solved on purpose, update `CANARIES` too.
-    - Backends are checked in parallel with a 5 second limit, and the result is cached for 30 seconds, so calling this route often costs the solvers nothing extra. `cached` says whether the response came from the cache.
+    - Backends are checked in parallel with a 50 second limit, and the result is cached for 30 seconds, so calling this route often costs the solvers nothing extra. `cached` says whether the response came from the cache.
     - `status` is `ok` or `down`. It is always returned with HTTP 200; read `status` per component.
-    - `detail` is a short reason: `canary ok`, `canary mismatch: expected win/7, got lose/3`, `canary returned no data`, `canary returned no moves`, `solver unreachable: ConnectionError`, `timeout after 5000 ms`, ...
+    - `detail` is a short reason: `canary ok`, `canary mismatch: expected win/7, got lose/3`, `canary returned no data`, `canary returned no moves`, `solver unreachable: ConnectionError`, `timeout after 50000 ms`, ...
 
       ```json
       {

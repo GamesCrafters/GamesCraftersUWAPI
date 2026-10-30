@@ -26,14 +26,19 @@ CANARIES = {
     'solver-py': ('stormyseas', 'beg1', 'oowowwwowowwwooowrwowpwwRwwoPwwwowo7', 'win', 3),
 }
 
-LIVENESS_TIMEOUT_S = 2
-CHECK_TIMEOUT_S = 5  # per backend, liveness plus canary; backends run in parallel
+# Deliberately loose: with a handful of users we care whether it works, not how
+# fast. Down should mean a real user would also have failed (the provider
+# timeout for real requests is 60 s), so a busy but working solver is never down.
+# Keep LIVENESS < CHECK < the prober's request limit (60 s), so each layer can
+# report its own timeout before the layer above gives up.
+LIVENESS_TIMEOUT_S = 40
+CHECK_TIMEOUT_S = 50  # per backend, liveness plus canary; backends run in parallel
 CACHE_TTL_S = 30
 
 # A long-lived pool rather than a `with` block, which would wait on exit for
 # checks that are still hanging. Provider requests time out, so a hung check
 # holds its thread for at most REQUEST_TIMEOUT_S.
-_executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix='health')
+_executor = ThreadPoolExecutor(max_workers=16, thread_name_prefix='health')
 _lock = threading.Lock()
 _cached = None  # (time.monotonic() when computed, report)
 
