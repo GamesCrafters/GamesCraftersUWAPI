@@ -158,3 +158,24 @@ This file sets up the server and runs it from the given port in main.
       - `/nqueens/4/instructions/?locale=en-US` (English instructions for NQueens Puzzle)
       - `/nqueens/4/instructions/?locale=es` (Spanish instructions for NQueens Puzzle)
 
+- `/health/` :
+  - Reports whether each solver backend (GamesmanClassic, GamesmanOne, GamesmanPuzzles, GamesmanPy) can serve solved data. Used by the GamesCrafters status page. The code is in `health.py`.
+    - For each backend it checks that the solver answers its own `/health`, then runs one known-answer query (a canary) through the same code the `positions` route uses, and compares the position value and remoteness with the expected answer in `health.py`'s `CANARIES`. If a canary game is removed or re-solved on purpose, update `CANARIES` too.
+    - Backends are checked in parallel with a 5 second limit, and the result is cached for 30 seconds, so calling this route often costs the solvers nothing extra. `cached` says whether the response came from the cache.
+    - `status` is `ok` or `down`. It is always returned with HTTP 200; read `status` per component.
+    - `detail` is a short reason: `canary ok`, `canary mismatch: expected win/7, got lose/3`, `canary returned no data`, `canary returned no moves`, `solver unreachable: ConnectionError`, `timeout after 5000 ms`, ...
+
+      ```json
+      {
+          "schemaVersion": 1,
+          "generatedAt": "2026-10-29T19:05:12Z",
+          "cached": false,
+          "components": {
+              "solver-classic": {"status": "ok", "latencyMs": 142, "detail": "canary ok"},
+              "solver-one": {"status": "ok", "latencyMs": 388, "detail": "canary ok"},
+              "solver-puzzles": {"status": "down", "latencyMs": 95, "detail": "canary returned no data"},
+              "solver-py": {"status": "down", "latencyMs": null, "detail": "solver unreachable: ConnectionError"}
+          }
+      }
+      ```
+
