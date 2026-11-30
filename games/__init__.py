@@ -993,33 +993,21 @@ games = {
     'kaninariebi': Game(
         name='Kani Nari Ebi',
         variants={
-            'regular': Variant(
-                name='Regular',
-                data_provider=GamesmanPy,
+            # Only the solved same-type bonding variants. The data provider
+            # variant id is the GamesmanClassic option number.
+            variant_id: Variant(
+                name=name,
+                data_provider=GamesmanClassic,
                 data_provider_game_id='kaninariebi',
-                data_provider_variant_id='regular',
-                gui='v3'),
-            'mixed': Variant(
-                name='Mixed',
-                data_provider=GamesmanPy,
-                data_provider_game_id='kaninariebi',
-                data_provider_variant_id='mixed',
-                gui='v3'),
-            '3x5': Variant(
-                name='Regular (3x5)',
-                data_provider=GamesmanPy,
-                data_provider_game_id='kaninariebi',
-                data_provider_variant_id='3x5',
-                gui='v3'),
-            '5x3': Variant(
-                name='Regular (5x3)',
-                data_provider=GamesmanPy,
-                data_provider_game_id='kaninariebi',
-                data_provider_variant_id='5x3',
-                gui='v3'),
+                data_provider_variant_id=option,
+                gui='v3')
+            for variant_id, name, option in (
+                ('3x5', '3×5', 3),
+                ('4x5', '4×5', 5),
+                ('5x3', '5×3', 4),
+            )
         },
-        gui='v3'
-    ),
+        gui='v3'),
 
     'kaooa': Game(
         name='Kaooa',
