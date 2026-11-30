@@ -1486,21 +1486,17 @@ def get_kaninariebi(variant_id):
     if dimensions is None:
         return None
     rows, cols = dimensions
-    # Every board is centered in a square area so all variants display with
-    # the same overall shape, with the action buttons in a row below it.
-    size = max(rows, cols)
-    x_offset, y_offset = (size - cols) / 2, (size - rows) / 2
     # Row-major board indices agree with both game implementations. Reserve
     # the next five centers in GamesmanPy's UP, DOWN, YES, NO, END order.
-    centers = [[x_offset + col + 0.5, y_offset + row + 0.5]
+    centers = [[col + 0.5, row + 0.5]
                for row in range(rows) for col in range(cols)]
-    centers += [[size * fraction, size + 0.6]
+    centers += [[cols * fraction, rows + 0.6]
                 for fraction in (0.1, 0.3, 0.5, 0.7, 0.9)]
     return {
         "defaultTheme": "standard",
         "themes": {
             "standard": {
-                "space": [size, size + 1.2],
+                "space": [cols, rows + 1.2],
                 "centers": centers,
                 "background": f"kaninariebi/board-{rows}x{cols}.svg",
                 "charImages": {
@@ -1508,7 +1504,7 @@ def get_kaninariebi(variant_id):
                     "S": {"image": "kaninariebi/p1-shrimp.svg", "scale": 0.8},
                     "c": {"image": "kaninariebi/p2-crab.svg", "scale": 0.8},
                     "s": {"image": "kaninariebi/p2-shrimp.svg", "scale": 0.8},
-                    **{token: {"image": f"kaninariebi/{action}.svg", "scale": size * 0.16}
+                    **{token: {"image": f"kaninariebi/{action}.svg", "scale": cols * 0.16}
                        for token, action in zip("UDYNE", ("up", "down", "yes", "no", "end"))},
                 },
                 "sounds": {
