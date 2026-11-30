@@ -26,7 +26,7 @@ by hand.
 | `remoteness` | The game is solved (any variant has `solved = True`, the default). Every backend returns remoteness. |
 | `winby` | `Game.supports_win_by` (existing flag, already used by `/<game_id>/`). |
 | `mex` | `Game.supports_mex`. Must mirror the backend: `gSupportsMex = TRUE` in GamesmanClassic, or a native variant that returns `mex`. |
-| `drawanalysis` | `Game.supports_draw_analysis`. No game sets it yet (see open questions). |
+| `drawanalysis` | `Game.supports_draw_analysis`. Must mirror the backend: `kUsePureDraw = TRUE` **and** `kLoopy = TRUE` in GamesmanClassic, confirmed by a `drawLevel` key in the live response. Set on Pong Hau K'i, Graph and Dörvön Cag (the last pending deployment). |
 | `unsolved` | No variant is solved (`AbstractVariant.solved = False`; set on the chess and Chinese chess tablebase variants). Replaces every other solve tag. |
 
 ## API
@@ -94,16 +94,40 @@ entries; puzzles kept misc tags (lightsout, toadsandfrogspuzzle). Solve tags wer
 
 Then run `python scripts/check_tags.py`.
 
+## Blocking stays unregistered
+
+Decided 2026-11-29, after Dan asked for Blocking to be tagged Draw Analysis.
+It cannot be, because it is the game already on the site under another name.
+
+`src/mblocking.c` builds its board from a graph file, and under `--interact`
+that file is always `meta/default.blk`, whose graph is named `horseshoe`: five
+nodes with the edges 0-2, 0-3, 1-2, 1-4, 2-3, 2-4, 3-4, black on nodes 0 and 1,
+white on 3 and 4. That is edge-for-edge `gDefaultBoard` in `src/mhorse.c`, with
+the same starting placement and the same two options (1 standard, 2 misère).
+Both files say as much in a comment on `kUsePureDraw`. UWAPI has no way to hand
+a module a different graph file, so `horseshoe` is the only board Blocking could
+ever serve, and registering it would publish a second copy of Pong Hau K'i.
+
+Pong Hau K'i carries the Draw Analysis tag, so Dan's request is satisfied. If
+the group wants misère Horseshoe on the site, it belongs as a second variant of
+`ponghauki` (`data_provider_variant_id=2`), not as a separate game — check that
+variant is solved and deployed first.
+
 ## Open questions
 
 1. **Puzzle styles.** Every current style describes two-player play, so puzzles
    carry only derived tags and "untagged" can't be enforced for them. Agreeing
    on a puzzle vocabulary (e.g. sliding, placement, path-drawing) would let the
    validator require one.
-2. **Draw analysis.** Which backends store draw level/remoteness per game isn't
-   recorded anywhere UWAPI can read. A one-time probe of each game's start
-   position (does the response carry `drawLevel`?) would populate
-   `supports_draw_analysis`; the same probe could verify `supports_mex`.
+2. **Draw analysis coverage.** `scripts/probe_backends.py` now answers which
+   backends return `drawLevel`. On the live deployment only Pong Hau K'i and
+   Graph (its "Pure Draw Example" variant) do. Dörvön Cag is registered and
+   tagged but not yet deployed, so the probe reports it as "flag on, live off"
+   until `mdorvoncag` is built and solved on the server. Beeline and Hare and
+   Hounds declare `kUsePureDraw = TRUE` in GamesmanClassic but their deployed
+   databases return plain draws with no draw level, so they stay untagged until
+   they are re-solved with the pure-draw solver. Blocking is out of scope here;
+   see "Blocking stays unregistered" above.
 3. **Win-by per variant.** The unmerged `ae/specify-win-by-by-variant` branch
    moves win-by to variants. When it lands, `solve_tags` should read it per
    variant.

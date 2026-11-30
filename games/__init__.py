@@ -112,7 +112,7 @@ games = {
 
     'abalone': Game(
         name='Abalone',
-        style=(GameStyle.PARTISAN,),  # TODO(tags): add a mechanic style (no gameTags.ts entry)
+        style=(GameStyle.MAJORITY_CONTROL, GameStyle.REARRANGER, GameStyle.PARTISAN),
         variants={
             'regular': Variant(
                 name='Regular',
@@ -514,6 +514,20 @@ games = {
         },
         gui='v3'),
 
+    'dorvoncag': Game(
+        name='Dörvön Cag',
+        style=(GameStyle.BLOCKING, GameStyle.PARTISAN),
+        supports_draw_analysis=True,
+        variants={
+            'regular': Variant(
+                name='Regular',
+                data_provider=GamesmanClassic,
+                data_provider_game_id='dorvoncag',
+                data_provider_variant_id=0,
+                gui='v3'),
+        },
+        gui='v3'),
+
     'dragonsandswans': Game(
         name='Dragons & Swans',
         style=(GameStyle.CHASING, GameStyle.PARTISAN),
@@ -570,6 +584,7 @@ games = {
     'expantix': Game(
         name='ExpanTix',
         style=(GameStyle.CONNECTION, GameStyle.PARTISAN),
+        supports_mex=True,
         variants={
             '3': Variant(
                 name='3x3',
@@ -697,6 +712,7 @@ games = {
         style=(GameStyle.IMPARTIAL,),
         misc=(MiscTag.EDUCATIONAL,),
         supports_mex=True,
+        supports_draw_analysis=True,
         variants={
             '0': Variant(
                 name='10 to 0 by 1 or 2',
@@ -1475,6 +1491,7 @@ games = {
     'ponghauki': Game(
         name="Pong Hau K'i",
         style=(GameStyle.CHASING, GameStyle.PARTISAN),
+        supports_draw_analysis=True,
         variants={
             'regular': Variant(
                 name='Regular',

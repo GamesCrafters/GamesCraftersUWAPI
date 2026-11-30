@@ -10,8 +10,8 @@ and the work queue.
 |---|---|
 | Branch | `feature/typed-tags`, commit `fbb4622`, cut from `master` `cd25c7b` |
 | Pushed? | **No.** It exists only on Allena's machine as of 2026-09-22 |
-| Verified | `scripts/check_tags.py` passes on all 112 games; 10 tests pass; the check exits 1 on a deliberately untagged game |
-| Not verified | The GitHub Action has never run (nothing pushed). No live-backend checks: `nyc.cs.berkeley.edu` is unreachable off campus |
+| Verified | `scripts/check_tags.py` passes on all 113 games; 10 tests pass; the check exits 1 on a deliberately untagged game. `scripts/probe_backends.py` agrees with every capability flag on the live deployment |
+| Not verified | The GitHub Action has never run (nothing pushed). Dörvön Cag is registered but not deployed, and its GamesmanClassic patch has never been compiled |
 
 Nothing you forked contains this branch. Get it before writing any tag code,
 or you will rebuild it.
@@ -59,6 +59,9 @@ Proposed, so we don't collide:
   any Uni change.
 - **Validation runs at import**, so a bad registration fails on server start and
   in CI. `UWAPI_TAG_VALIDATION=warn` downgrades it to a log line; CI is always strict.
+- **Blocking is not registered, by decision** (2026-11-29). Its only graph
+  reachable through `--interact` is the game already on the site as Pong Hau K'i.
+  The evidence is in [tags.md](tags.md), "Blocking stays unregistered".
 
 ## Open decisions
 
@@ -103,23 +106,89 @@ partisan games declare `kPartizan = FALSE`, which is why parity isn't derived.
 Needs the campus network or VPN. For each game, request the start position and
 look at the response keys:
 
-- `mex` present → `supports_mex=True`. Expected: exactly 8 games
-  (0to10by1or2, chomp, dawsonschess, graphgame, kayles, nim, notakto, tactix).
-  Anything else means the flag list is wrong.
-- `drawLevel` present → `supports_draw_analysis=True`. **No game sets this
-  today**, and it isn't recorded anywhere UWAPI can read, so Draw Analysis is
-  on 0 games and the chip in Uni's filter bar does nothing. A probe is the only
-  way to populate it.
+**Done** (2026-11-29). `scripts/probe_backends.py` walks the registry, asks a
+live API for every game's start position and prints the diff between the
+capability flags and the keys the backend actually returns. The public
+deployment at `https://nyc.cs.berkeley.edu/universal/v1/` is reachable off
+campus, so this no longer needs the VPN:
 
-A script that walks `games` and reports the diff between flags and reality is
-worth writing once; it can then run each semester.
+```bash
+python scripts/probe_backends.py                    # all games
+python scripts/probe_backends.py --game ponghauki   # one game
+```
 
-### 3. Tag the 11 games that have none
+What the first full run found, and what this branch changed:
 
-Abalone (a two-player game) needs a mechanic tag. The other 10 are puzzles and
-are blocked on decision 1: Stormy Seas, Flow Free, Hashi, Klotski, Lunar
-Lockout, Marble Circuit, Snake's Tale, Sokoban (all Spring 2026), plus Hop N'
-Drop and Sliding Number Puzzle (2024).
+- `mex`: 9 games, not 8. ExpanTix returns `mex` and had `supports_mex` off;
+  the flag is now on. The other 8 matched.
+- `winby`: Othello only, matching the flag.
+- `drawLevel`: Pong Hau K'i (`horse` variant 1) and Graph (the "Pure Draw
+  Example" variant) return `drawLevel` and `drawRemoteness`. Both now set
+  `supports_draw_analysis=True`, so Draw Analysis matches 2 games instead of 0.
+- Beeline and Hare and Hounds set `kUsePureDraw = TRUE` in GamesmanClassic but
+  their deployed databases return plain draws with no draw level (checked at
+  the start position and through ~120 positions of BFS from it). They stay
+  untagged until someone re-solves them with the pure-draw solver.
+- Orbito sets `kUsePureDraw = TRUE` on `oribito-branch`, but also
+  `kLoopy = FALSE`, and `SetSolver` only reaches the pure-draw solver for a
+  loopy game. The flag has no effect there; don't tag it on that basis.
+- Dörvön Cag (`src/mdorvoncag.c`) is now registered and tagged, but it is not
+  deployed, so the probe reports it as "flag on, live off" until the server has
+  a solved `mdorvoncag`. See item 5 below.
+- Blocking (`src/mblocking.c`) is **not** registered, and shouldn't be: its only
+  graph reachable through `--interact` is `meta/default.blk`, which is the same
+  five-node graph, starting placement and option set as `src/mhorse.c`, already
+  on the site as Pong Hau K'i. Details in [tags.md](tags.md), open question 2.
+- 1D Chess and Four Field Kono answer `504` for their start position on the
+  live deployment, so their flags are unverified. That's a server problem, not
+  a tagging one, but it blocks the probe.
+
+The script exits 1 only when a game returns solve data the registry does not
+claim, so it is safe to run each semester.
+
+### 3. Tag the games that have none
+
+Abalone is **done**: its objective is pushing opponent pieces off the board, so
+it is now Majority Control + Rearranger + Partisan.
+
+The remaining 10 are puzzles, blocked on decision 1: Stormy Seas, Flow Free,
+Hashi, Klotski, Lunar Lockout, Marble Circuit, Snake's Tale, Sokoban (all
+Spring 2026), plus Hop N' Drop and Sliding Number Puzzle (2024).
+
+Separately, Uni's `src/models/gameTags.ts` is still the file the deployed site
+reads, since the API doesn't serve `tags` until this branch ships. It had no
+entry at all for Abalone, Hop N' Drop or Breakthrough, which rendered them with
+no chips, and it claimed Win By for Mancala and Mex for Euclid's Game, Odd or
+Even and Seven Pennies, none of which the backends return. All 113 live games
+now have an entry and the solve chips match the probe. Breakthrough is live but
+missing from this registry, so it needs a `Game(...)` entry here too.
+
+### 5. Finish deploying Dörvön Cag
+
+`mdorvoncag` was a GamesmanClassic module with no UWAPI interface: its
+`StringToPosition`, `PositionToAutoGUIString` and `MoveToAutoGUIString` were
+no-op stubs, so it could not serve a position or a move. This branch's companion
+change to GamesmanClassic implements all three (AutoGUI `x` for Player 1, `o` for
+Player 2, `-` for an empty node; placements are A-type buttons, slides are M-type
+arrows) and fixes `GenerateMoves`, where the sliding branch for nodes 2 and 4 was
+an `else if` chain and so offered only the first legal destination per piece.
+
+Registered here as `dorvoncag` (one variant, `regular`, option 0) with a layout
+in `games/image_autogui_data.py`; Uni has `src/models/images/svg/dorvoncag/board.svg`,
+a thumbnail and a `gameTags.ts` entry. What is left, and needs someone with
+server access:
+
+1. Build `bin/mdorvoncag` from GamesmanClassic `master` with the patch applied.
+   Nothing here has been compiled — there is no C toolchain on the machine this
+   was written on.
+2. Solve it (`kLoopy` + `kUsePureDraw`, so the pure-draw solver runs) and put the
+   database where `src/py/server.py` can reach it.
+3. Re-run `python scripts/probe_backends.py --game dorvoncag` and confirm the
+   start position returns `drawLevel` and `drawRemoteness`. Until then the probe
+   reports the flag as unmatched, which is expected rather than a bug.
+
+The fix to `GenerateMoves` changes the game's legal moves, so solve it after the
+patch, not before.
 
 ### 4. When `ae/specify-win-by-by-variant` merges
 
