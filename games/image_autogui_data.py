@@ -42,6 +42,7 @@ get_<game>(variant_id) should return JSON of the following form:
 (Scroll all the way down for Step 2).
 
 """
+
 def get_snakestale(variant_id):
     width, height = (5, 4) if variant_id == "lvl5" else (4, 4)
 
@@ -1453,7 +1454,47 @@ def get_joust(variant_id):
             }
         }
     }
-    
+
+
+def get_kaninariebi(variant_id):
+    dimensions = {'3x5': (3, 5), '4x5': (4, 5), '5x3': (5, 3)}.get(variant_id)
+    if dimensions is None:
+        return None
+    rows, cols = dimensions
+    # Row-major board indices agree with both game implementations. Reserve
+    # the next five centers in GamesmanPy's UP, DOWN, YES, NO, END order.
+    centers = [[col + 0.5, row + 0.5]
+               for row in range(rows) for col in range(cols)]
+    centers += [[cols * fraction, rows + 0.6]
+                for fraction in (0.1, 0.3, 0.5, 0.7, 0.9)]
+    return {
+        "defaultTheme": "standard",
+        "themes": {
+            "standard": {
+                "space": [cols, rows + 1.2],
+                "centers": centers,
+                "background": f"kaninariebi/board-{rows}x{cols}.svg",
+                "charImages": {
+                    "C": {"image": "kaninariebi/p1-crab.svg", "scale": 0.8},
+                    "S": {"image": "kaninariebi/p1-shrimp.svg", "scale": 0.8},
+                    "c": {"image": "kaninariebi/p2-crab.svg", "scale": 0.8},
+                    "s": {"image": "kaninariebi/p2-shrimp.svg", "scale": 0.8},
+                    **{token: {"image": f"kaninariebi/{action}.svg", "scale": cols * 0.16}
+                       for token, action in zip("UDYNE", ("up", "down", "yes", "no", "end"))},
+                },
+                "sounds": {
+                    "x": "kaninariebi/slide.mp3",
+                    "c": "general/slide.mp3",
+                    "p": "general/place.mp3",
+                },
+                "arrowWidth": 0.08,
+                "textButtonFontSize": 0.22,
+                "animationType": "simpleSlides",
+                "defaultAnimationWindow": [0, rows * cols],
+            }
+        }
+    }
+
 def get_kayles(variant_id):
     size = int(variant_id)
     if size == 1:
@@ -1480,139 +1521,6 @@ def get_kayles(variant_id):
             }
         }
     }
-
-# def get_kaninariebi(variant_id):
-#     rows = int(variant_id[0]) # todo: figure out what variant_id is
-#     cols = int(variant_id[2]) # todo: figure out what variant_id is + figure out how to implement multi-part + arrows
-#     return {
-#         "defaultTheme": "regular",
-#         "themes": {
-#             "regular": {
-#                 "space": [cols, rows],
-#                 "centers": [[0.5 + i // rows, 0.5 + i % rows] for i in range(rows * cols)],
-#                 "background": f"kaninariebi/{variant_id}.svg",
-#                 "charImages": {
-#                     "C": {"image": "chess/wikipedia/B.svg", "scale": 1}, ##Replace "chess/wikipedia/bb.svg" with corresponding svg file
-#                     "S": {"image": "chess/wikipedia/bb.svg", "scale": 1}, #Replace "chess/wikipedia/bb.svg" with corresponding svg file
-#                     "c": {"image": "chess/wikipedia/bb.svg", "scale": 1}, #Replace "chess/wikipedia/bb.svg" with corresponding svg file
-#                     "s": {"image": "chess/wikipedia/bb.svg", "scale": 1}, #Replace "chess/wikipedia/bb.svg" with corresponding svg file
-#                 },
-#                 "entitiesOverArrows": True,
-#                 "arrowWidth": 0.1,
-#                 "sounds": {"x": "general/slide.mp3"}, #Replace sounds (entries) with our ideal noises
-#                 "animationType": "simpleSlides"
-#             }
-#         }
-#     }    
-
-
-def get_kaninariebi(variant_id):
-    dimensions = {
-        "regular": (5, 5),
-        "mixed": (5, 5),
-        "3x5": (3, 5),
-        "5x3": (5, 3),
-
-        # Action buttons
-        "U": {
-            "image": "kaninariebi/btn_up.svg",
-            "scale": 0.92
-        },
-        "D": {
-            "image": "kaninariebi/btn_down.svg",
-            "scale": 0.92
-        },
-        "Y": {
-            "image": "kaninariebi/btn_yes.svg",
-            "scale": 0.92
-        },
-        "N": {
-            "image": "kaninariebi/btn_no.svg",
-            "scale": 0.92
-        },
-        "E": {
-            "image": "kaninariebi/btn_end.svg",
-            "scale": 0.92
-        },
-
-    }
-
-    if variant_id not in dimensions:
-        return None
-
-    rows, cols = dimensions[variant_id]
-
-
-    # The current 3x5 background has a half-cell
-    # vertical offset relative to the original grid.
-    y_offset = 0.5 if variant_id == "3x5" else 0.0
-
-    # Piece centers
-    board_centers = [
-        [col + 0.5, row + 0.5 + y_offset]
-        for row in range(rows)
-        for col in range(cols)
-    ]
-
-    # UP, DOWN, YES, NO, END
-    # Position the buttons inside the bottom dark strip.
-    action_y = rows + 0.75 if variant_id == "3x5" else rows + 0.5
-
-    action_centers = [
-        [cols * (i + 0.5) / 5, action_y]
-        for i in range(5)
-    ]
-
-
-
-    return {
-        "defaultTheme": "regular",
-        "themes": {
-            "regular": {
-                "space": [cols, rows + 1],
-                "centers": board_centers + action_centers,
-
-                "background": (
-                    f"kaninariebi/board_{rows}x{cols}.png"
-                ),
-
-                "charImages": {
-                    "C": {
-                        "image": "kaninariebi/c1.png",
-                        "scale": 0.88
-                    },
-                    "c": {
-                        "image": "kaninariebi/c2.png",
-                        "scale": 0.88
-                    },
-                    "S": {
-                        "image": "kaninariebi/s1.png",
-                        "scale": 0.88
-                    },
-                    "s": {
-                        "image": "kaninariebi/s2.png",
-                        "scale": 0.88
-                    },
-                    "U": {"image": "kaninariebi/btn_up.svg", "scale": 0.55},
-                    "D": {"image": "kaninariebi/btn_down.svg", "scale": 0.55},
-                    "Y": {"image": "kaninariebi/btn_yes.svg", "scale": 0.55},
-                    "N": {"image": "kaninariebi/btn_no.svg", "scale": 0.55},
-                    "E": {"image": "kaninariebi/btn_end.svg", "scale": 0.55},
-                },
-
-                "sounds": {
-                    "x": "kaninariebi/move.mp3"
-                },
-
-                "arrowWidth": 0.10,
-                "textButtonFontSize": 0.28,
-                "entitiesOverArrows": False,
-                "animationType": "simpleSlides",
-                "defaultAnimationWindow": [0, rows * cols],
-            }
-        }
-    }
-
 
 def get_kaooa(variant_id):
     char_images = {
@@ -3473,7 +3381,6 @@ image_autogui_data_funcs = {
     "joust": get_joust,
     "kaninariebi": get_kaninariebi,
     "kayles": get_kayles,
-    "kaninariebi": get_kaninariebi, 
     "kaooa": get_kaooa, 
     "klotski": get_klotski,
     "konane": get_konane,
