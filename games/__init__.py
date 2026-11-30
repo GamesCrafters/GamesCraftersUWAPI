@@ -210,35 +210,35 @@ games = {
             # AppGameTutorial.vue). Listed first so new players hit it before
             # the full board.
             '3x4': Variant(
-                name='Tutorial',
+                name='Tutorial · 3x4',
                 data_provider=GamesmanOne,
                 data_provider_game_id='breakthrough',
                 data_provider_variant_id='0',
                 gui='v3'
             ),
             '3x5': Variant(
-                name='3x5',
+                name='3x5 · 2 rows',
                 data_provider=GamesmanOne,
                 data_provider_game_id='breakthrough',
                 data_provider_variant_id='1',
                 gui='v3'
             ),
             '4x5': Variant(
-                name='4x5',
+                name='4x5 · 2 rows',
                 data_provider=GamesmanOne,
                 data_provider_game_id='breakthrough',
                 data_provider_variant_id='2',
                 gui='v3'
             ),
             '4x6': Variant(
-                name='4x6',
+                name='4x6 · 2 rows',
                 data_provider=GamesmanOne,
                 data_provider_game_id='breakthrough',
                 data_provider_variant_id='3',
                 gui='v3'
             ),
             '5x5': Variant(
-                name='5x5',
+                name='5x5 · 2 rows',
                 data_provider=GamesmanOne,
                 data_provider_game_id='breakthrough',
                 data_provider_variant_id='4',
@@ -248,7 +248,7 @@ games = {
             # order). Key "CxR_pP" = C columns, R rows, P rows of pawns per side.
             **{
                 f'{c}x{r}_p{p}': Variant(
-                    name=f'{c}x{r}, {p} pawn row{"s" if p > 1 else ""}',
+                    name=f'{c}x{r} · {p} row{"s" if p > 1 else ""}',
                     data_provider=GamesmanOne,
                     data_provider_game_id='breakthrough',
                     data_provider_variant_id=str(variant_id),
@@ -277,7 +277,7 @@ games = {
             # 5x6 is still solving on Savio; re-enable once its data is in
             # GamesmanOne/data/breakthrough/5 and bin/gamesman is rebuilt.
             # '5x6': Variant(
-            #     name='5x6',
+            #     name='5x6 · 2 rows',
             #     data_provider=GamesmanOne,
             #     data_provider_game_id='breakthrough',
             #     data_provider_variant_id='5',
