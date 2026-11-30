@@ -271,6 +271,8 @@ games = {
                     (4, 7, 1), (4, 8, 1), (4, 9, 1), (4, 10, 1),
                     (5, 3, 1), (5, 4, 1), (5, 5, 1), (5, 6, 1), (5, 7, 1),
                 ], start=6)
+                # Still solving / not uploaded to nyc yet: 3x10_p2, 4x7_p2, 5x7_p1.
+                if variant_id not in (39, 40, 53)
             },
             # 5x6 is still solving on Savio; re-enable once its data is in
             # GamesmanOne/data/breakthrough/5 and bin/gamesman is rebuilt.
