@@ -331,14 +331,14 @@ games = {
         variants={
             variant_id: Variant(
                 # '<size>-misere': the player with no legal move wins.
+                # 5x4 has no misere variant (not solved yet).
                 name=variant_id.replace('-misere', ' Misere'),
                 data_provider=GamesmanPy,
                 data_provider_game_id='clobber',
                 data_provider_variant_id=variant_id,
                 gui='v3') for variant_id in [
-                    size + mode
-                    for mode in ['', '-misere']
-                    for size in ['3x4', '3x6', '5x3', '5x4']]
+                    '3x4', '3x6', '5x3', '5x4',
+                    '3x4-misere', '3x6-misere', '5x3-misere']
         },
         gui='v3'),
 
