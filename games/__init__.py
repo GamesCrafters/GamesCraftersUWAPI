@@ -355,7 +355,7 @@ games = {
                 gui='v3') for variant_id in [
                     size + mode
                     for mode in ['', '-misere']
-                    for size in ['2x2', '2x3', '3x3', '4x4', '4x5']]
+                    for size in ['2x2', '2x3', '3x3', '4x4', '4x5', '5x5']]
         },
         gui='v3'),
 
