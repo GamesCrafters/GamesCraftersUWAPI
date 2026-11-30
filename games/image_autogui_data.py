@@ -425,7 +425,7 @@ def get_bug(variant_id):
             "background": "bug/board.svg",
             "charImages": {
                     "b": {"image": "bug/bhex.svg", "scale": 190},
-                    "w": {"image": "bug/whex.svg", "scale": 190},
+                    "r": {"image": "bug/rhex.svg", "scale": 190},
                 },
                 "circleButtonRadius": 30,
                 "entitiesOverArrows": True,

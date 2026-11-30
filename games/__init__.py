@@ -219,7 +219,7 @@ games = {
                 data_provider_game_id='bug',
                 data_provider_variant_id='reversed',
                 gui='v3'
-            ) 
+            )
         },
         is_two_player_game=True,
         gui='v3'
