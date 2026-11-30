@@ -1342,6 +1342,25 @@ games = {
         gui='v3'
     ),
 
+    'onitama': Game(
+        name='Onitama',
+        variants={
+            '3x4': Variant(
+                name='3x4',
+                data_provider=GamesmanPy,
+                data_provider_game_id='onitama',
+                data_provider_variant_id='3x4',
+                gui='v3'),
+            '3x4_balanced': Variant(
+                name='3x4_balanced',
+                data_provider=GamesmanPy,
+                data_provider_game_id='onitama',
+                data_provider_variant_id='3x4_balanced',
+                gui='v3')
+        },
+        gui='v3'
+    ),
+
     'othello': Game(
         name='Othello',
         variants={
@@ -2069,5 +2088,6 @@ games = {
                 gui='v3')
         },
         gui='v3')
+        
 }
 
