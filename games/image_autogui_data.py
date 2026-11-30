@@ -2330,6 +2330,28 @@ def get_pegsolitaire(variant_id):
         }
     }
 
+def get_dorvoncag(variant_id):
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [100, 100],
+                # 0: centre, 1: top-right, 2: top-left, 3: bottom-left, 4: bottom-right
+                "centers": [[50, 50], [90, 10], [10, 10], [10, 90], [90, 90]],
+                "background": "dorvoncag/board.svg",
+                "charImages": {
+                    "x": {"image": "general/bluepiece.svg", "scale": 15},
+                    "o": {"image": "general/redpiece.svg", "scale": 15}
+                },
+                "entitiesOverArrows": True,
+                "sounds": {
+                    "x": "general/slide.mp3"
+                },
+                "animationType": "simpleSlides"
+            }
+        }
+    }
+
 def get_ponghauki(variant_id):
     return {
         "defaultTheme": "regular",
@@ -3389,6 +3411,7 @@ image_autogui_data_funcs = {
     "othello": get_othello,
     "pancakes": get_pancakes,
     "pegsolitaire": get_pegsolitaire,
+    "dorvoncag": get_dorvoncag,
     "ponghauki": get_ponghauki,
     "quickchess": get_quickchess,
     "quickcross": get_quickcross,
