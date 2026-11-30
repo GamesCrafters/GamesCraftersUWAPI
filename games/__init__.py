@@ -193,9 +193,9 @@ games = {
         variants={
             '4x4': Variant(
                 name='4x4',
-                data_provider=GamesmanPy,
+                data_provider=GamesmanClassic,
                 data_provider_game_id='boop',
-                data_provider_variant_id='4x4-3pieces-original',
+                data_provider_variant_id=1,
                 gui='v3')
         },
         gui='v3'),
@@ -274,16 +274,16 @@ games = {
         variants={
             'Regular': Variant(
                 name='Regular',
-                data_provider=GamesmanPy,
+                data_provider=GamesmanClassic,
                 data_provider_game_id='bug',
-                data_provider_variant_id='regular',
+                data_provider_variant_id=1,
                 gui='v3'
             ),
             'Reverse': Variant(
                 name='Reverse',
-                data_provider=GamesmanPy,
+                data_provider=GamesmanClassic,
                 data_provider_game_id='bug',
-                data_provider_variant_id='reverse',
+                data_provider_variant_id=2,
                 gui='v3'
             ) 
         },
@@ -965,9 +965,9 @@ games = {
         variants={
             'regular': Variant(
                 name='Regular',
-                data_provider=GamesmanPy,
+                data_provider=GamesmanClassic,
                 data_provider_game_id='rota',
-                data_provider_variant_id='regular',
+                data_provider_variant_id=1,
                 gui='v3',
             ),
         },
@@ -1395,15 +1395,15 @@ games = {
         variants={
             '3x4': Variant(
                 name='3x4',
-                data_provider=GamesmanPy,
+                data_provider=GamesmanClassic,
                 data_provider_game_id='onitama',
-                data_provider_variant_id='3x4',
+                data_provider_variant_id=1,
                 gui='v3'),
             '3x4_balanced': Variant(
                 name='3x4_balanced',
-                data_provider=GamesmanPy,
+                data_provider=GamesmanClassic,
                 data_provider_game_id='onitama',
-                data_provider_variant_id='3x4_balanced',
+                data_provider_variant_id=2,
                 gui='v3')
         },
         gui='v3'

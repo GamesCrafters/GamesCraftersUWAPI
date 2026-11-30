@@ -3441,6 +3441,22 @@ def get_rota(variant_id):
         }
     }
 
+def get_bug_classic(variant_id):
+    """Bug served by GamesmanClassic (src/mbug.c).
+
+    The Classic port's AutoGUI strings are byte-identical to the GamesmanPy
+    Bug module, which draws player 1 as 'w' and player 2 as 'b'. get_bug()
+    above maps 'r'/'b' tiles, so reuse its 'r' tile for 'w' and leave
+    get_bug() itself unchanged.
+    """
+    data = get_bug(variant_id)
+    for theme in data["themes"].values():
+        images = theme["charImages"]
+        if "w" not in images and "r" in images:
+            images["w"] = dict(images["r"])
+    return data
+
+
 """
 ===== STEP 2 ===== 
 Add your function to the image_autogui_data_funcs dict in alphabetical order by game_id.
@@ -3460,7 +3476,7 @@ image_autogui_data_funcs = {
     "boop": get_boop,
     "bishoppuzzle": get_bishoppuzzle,
     "breakthrough": get_breakthrough,
-    "bug": get_bug,
+    "bug": get_bug_classic,
     "change": get_change,
     "chess": get_chess,
     "chinesecheckers": get_chinesecheckers,
