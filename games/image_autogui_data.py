@@ -430,8 +430,6 @@ def get_bug(variant_id):
                 "circleButtonRadius": 30,
                 "entitiesOverArrows": True,
                 "sounds": {
-                    "e": "/chomp/chomp.mp3.mp3",
-                    "p": "general/place.mp3"
                 },
                 "animationType": "simpleSlides",
             }
