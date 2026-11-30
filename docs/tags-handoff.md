@@ -22,7 +22,7 @@ and the work queue.
 |---|---|
 | Branch | `feature/typed-tags`, commit `fbb4622`, cut from `master` `cd25c7b` |
 | Pushed? | **Yes**, as of 2026-09-25 (was no, as of 2026-09-22, when this doc was written) |
-| Verified | `scripts/check_tags.py` passes on all 113 games; 10 tests pass; the check exits 1 on a deliberately untagged game. Re-confirmed by Nahee on 2026-09-25. `scripts/probe_backends.py` agrees with every capability flag on the live deployment |
+| Verified | `scripts/check_tags.py` passes on all 114 games; 10 tests pass; the check exits 1 on a deliberately untagged game. Re-confirmed by Nahee on 2026-09-25. `scripts/probe_backends.py` agrees with every capability flag on the live deployment |
 | Not verified | Whether the GitHub Action has run now that the branch is pushed (check `gh`/Actions tab). Dörvön Cag is registered but not deployed, and its GamesmanClassic patch has never been compiled |
 
 ~~Nothing you forked contains this branch. Get it before writing any tag code,
@@ -172,8 +172,13 @@ reads, since the API doesn't serve `tags` until this branch ships. It had no
 entry at all for Abalone, Hop N' Drop or Breakthrough, which rendered them with
 no chips, and it claimed Win By for Mancala and Mex for Euclid's Game, Odd or
 Even and Seven Pennies, none of which the backends return. All 113 live games
-now have an entry and the solve chips match the probe. Breakthrough is live but
-missing from this registry, so it needs a `Game(...)` entry here too.
+now have an entry and the solve chips match the probe.
+
+Breakthrough was registered on `master` after this branch was cut, so it
+arrived with no `style=` and failed `validate_registry` the moment CI tested
+the merge. It is now tagged rearranger + partisan, which is what makes the
+registry 114 games against 113 live: Dorvon Cag is registered but not yet
+deployed.
 
 ### 5. Finish deploying Dörvön Cag
 

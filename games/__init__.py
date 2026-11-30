@@ -23,6 +23,34 @@ from .Ghost import Ghost
     spaces, or uppercase letters.
 """
 
+# Breakthrough boards: (variant key, GamesmanOne variant id, (cols, rows,
+# pawn rows per side)). Ids follow kBoards in GamesmanOne's breakthrough.c.
+# Keys of new boards are "CxR_pP"; the original boards keep their old keys.
+# To add a board: append it here and to kBoards, and draw its pictures with
+# GamesmanOne's src/games/breakthrough/bt_thumbs.py.
+BREAKTHROUGH_BOARDS = [
+    ('3x5', 1, (3, 5, 2)), ('4x5', 2, (4, 5, 2)), ('4x6', 3, (4, 6, 2)),
+    ('5x5', 4, (5, 5, 2)), ('5x6', 5, (5, 6, 2)),
+] + [
+    (f'{c}x{r}_p{p}', variant_id, (c, r, p))
+    for variant_id, (c, r, p) in enumerate([
+        (2, 3, 1), (2, 4, 1), (2, 5, 1), (2, 6, 1),                  # 6-9
+        (2, 7, 1), (2, 8, 1), (2, 9, 1), (2, 10, 1),                 # 10-13
+        (3, 3, 1), (3, 5, 1), (3, 6, 1), (3, 7, 1),                  # 14-17
+        (3, 8, 1), (3, 9, 1), (3, 10, 1),                            # 18-20
+        (2, 5, 2), (2, 6, 2), (2, 7, 2), (2, 8, 2), (2, 9, 2), (2, 10, 2),  # 21-26
+        (3, 6, 2), (3, 7, 2), (3, 8, 2), (3, 9, 2),                  # 27-30
+        (2, 7, 3), (2, 8, 3), (2, 9, 3), (2, 10, 3), (3, 7, 3), (3, 8, 3),  # 31-36
+        (2, 9, 4), (2, 10, 4),                                       # 37-38
+        (3, 10, 2), (4, 7, 2),                                       # 39-40
+        (4, 3, 1), (4, 4, 1), (4, 5, 1), (4, 6, 1),                  # 41-44
+        (4, 7, 1), (4, 8, 1), (4, 9, 1), (4, 10, 1),                 # 45-48
+        (5, 3, 1), (5, 4, 1), (5, 5, 1), (5, 6, 1), (5, 7, 1),       # 49-53
+    ], start=6)
+]
+# Boards whose databases are not on nyc yet (5x6, 3x10_p2, 4x7_p2, 5x7_p1).
+BREAKTHROUGH_HIDDEN = {5, 39, 40, 53}
+
 games = {
 
     'stormyseas': Game(
@@ -213,6 +241,36 @@ games = {
             ) for v in ('4x5_8', '4x7_4', '6x7_6')
         },
         is_two_player_game=False,
+        gui='v3'
+    ),
+
+    'breakthrough': Game(
+        name='Breakthrough',
+        style=(GameStyle.REARRANGER, GameStyle.PARTISAN),
+        variants={
+            # Small board the interactive tutorial plays on (see GamesmanUni's
+            # AppGameTutorial.vue). Listed first so new players hit it first.
+            '3x4': Variant(
+                name='Tutorial · 3x4',
+                data_provider=GamesmanOne,
+                data_provider_game_id='breakthrough',
+                data_provider_variant_id='0',
+                gui='v3'
+            ),
+            # Every other board, sorted by columns, then rows, then pawn rows.
+            **{
+                key: Variant(
+                    name=f'{c}x{r} · {p} row{"s" if p > 1 else ""}',
+                    data_provider=GamesmanOne,
+                    data_provider_game_id='breakthrough',
+                    data_provider_variant_id=str(variant_id),
+                    gui='v3'
+                )
+                for key, variant_id, (c, r, p) in sorted(
+                    BREAKTHROUGH_BOARDS, key=lambda board: board[2])
+                if variant_id not in BREAKTHROUGH_HIDDEN
+            },
+        },
         gui='v3'
     ),
 
