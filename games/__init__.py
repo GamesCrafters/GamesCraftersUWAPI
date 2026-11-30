@@ -244,6 +244,29 @@ games = {
                 data_provider_variant_id='4',
                 gui='v3'
             ),
+            # New boards, ids 6-38 (kBoards in GamesmanOne's breakthrough.c, same
+            # order). Key "CxR_pP" = C columns, R rows, P rows of pawns per side.
+            **{
+                f'{c}x{r}_p{p}': Variant(
+                    name=f'{c}x{r}, {p} pawn row{"s" if p > 1 else ""}',
+                    data_provider=GamesmanOne,
+                    data_provider_game_id='breakthrough',
+                    data_provider_variant_id=str(variant_id),
+                    gui='v3'
+                ) for variant_id, (c, r, p) in enumerate([
+                    # 1 pawn row: 2 columns, then 3 columns (3x4 is the tutorial)
+                    (2, 3, 1), (2, 4, 1), (2, 5, 1), (2, 6, 1),
+                    (2, 7, 1), (2, 8, 1), (2, 9, 1), (2, 10, 1),
+                    (3, 3, 1), (3, 5, 1), (3, 6, 1), (3, 7, 1),
+                    (3, 8, 1), (3, 9, 1), (3, 10, 1),
+                    # 2 pawn rows (3x5 is above)
+                    (2, 5, 2), (2, 6, 2), (2, 7, 2), (2, 8, 2), (2, 9, 2), (2, 10, 2),
+                    (3, 6, 2), (3, 7, 2), (3, 8, 2), (3, 9, 2),
+                    # 3 and 4 pawn rows
+                    (2, 7, 3), (2, 8, 3), (2, 9, 3), (2, 10, 3), (3, 7, 3), (3, 8, 3),
+                    (2, 9, 4), (2, 10, 4),
+                ], start=6)
+            },
             # 5x6 is still solving on Savio; re-enable once its data is in
             # GamesmanOne/data/breakthrough/5 and bin/gamesman is rebuilt.
             # '5x6': Variant(
