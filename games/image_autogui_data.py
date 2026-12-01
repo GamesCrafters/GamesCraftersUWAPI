@@ -116,6 +116,30 @@ def get_snakestale(variant_id):
                 "sounds": {"x": "animals/snake.mp3"},
                 "animationType": "simpleSlides"
         }}}
+
+def get_neutreeko(variant_id):
+    board_height = int(variant_id[:len(variant_id) // 2])
+    board_length = int(variant_id[len(variant_id) // 2 + 1:])
+    
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [board_height, board_length],
+                "centers": [[(i % board_height) + 0.5, (i // board_length) + 0.5] for i in range(board_height*board_length)],
+                "background": f"neutreekosvgs/checkerboard_gray_5x5.svg",
+                "charImages": {
+                    "W": {"image": "neutreekosvgs/white_piece.svg", "scale": 1},
+                    "B": {"image": "neutreekosvgs/black_piece.svg", "scale": 1}
+                },
+                "arrowWidth": 0.1,
+                "entitiesOverArrows": True,
+                "sounds": {"x": "general/slide.mp3"},
+                "animationType": "simpleSlides"
+            }
+        }
+    }
+
     
 def get_hexapawn(variant_id):
    width = (int(variant_id) % 4) + 3
@@ -3350,6 +3374,7 @@ image_autogui_data_funcs = {
     "lunarlockout": get_lunarlockout,
     "marblecircuit": get_marblecircuit,
     "mutorere": get_mutorere,
+    "neutreeko": get_neutreeko,
     "neutron": get_neutron,
     "nim": get_nim,
     "ninemensmorris": get_ninemensmorris,
