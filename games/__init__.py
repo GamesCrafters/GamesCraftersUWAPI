@@ -48,8 +48,8 @@ BREAKTHROUGH_BOARDS = [
         (5, 3, 1), (5, 4, 1), (5, 5, 1), (5, 6, 1), (5, 7, 1),       # 49-53
     ], start=6)
 ]
-# Boards whose databases are not on nyc yet (5x6, 3x10_p2, 4x7_p2, 5x7_p1).
-BREAKTHROUGH_HIDDEN = {5, 39, 40, 53}
+# Boards whose databases are not on nyc yet (5x6).
+BREAKTHROUGH_HIDDEN = {5}
 
 games = {
 
