@@ -1264,6 +1264,108 @@ def get_towersofhanoi(variant_id):
         }
     }
 
+def get_hadron(variant_id):
+    # 'regular' is the standard 5x5 board (GamesmanClassic option 5). The
+    # themes also support a '3x3' variant (GamesmanClassic option 1), which can
+    # be registered in games/__init__.py once the server has its database.
+    n = 3 if variant_id == "3x3" else 5
+    centers = [[i % n + 0.5, n - 1 - i // n + 0.5] for i in range(n * n)]
+
+    # All Hadron themes use only standard Image AutoGUI fields; their effects
+    # live in the SVG and sound files:
+    # - Each piece SVG carries its own CSS landing animation, which plays when
+    #   GamesmanUni draws a newly placed piece. That is why these themes set no
+    #   animationType: a fade would draw the piece twice.
+    # - Hadron's move buttons use the token "-" (A_-_<cell>_<sound>), so the
+    #   "-" image is the Move Value dot. It is drawn as GamesmanUni's
+    #   MoveButtonSVG, which colours it by move value and shades it by
+    #   remoteness. A transparent square in the dot SVG makes the whole cell
+    #   clickable. "-" never appears in a position string, so it is never drawn
+    #   as a piece.
+    # - Sounds are keyed by the colour that moved (the last character of the
+    #   move string).
+
+    # Sculpted Clay: volumetric clay pieces on a green clay "grass" board. A
+    # placed piece falls, its base squashes first and its top a beat later,
+    # then both recover. Blue = aqua from Clay's logo; Red = orange-red. Pieces
+    # are 1.08 cells wide and stay inside their cells while landing. Move Value
+    # dots are large and full colour on a white disc.
+    sculpted_clay = {
+        "space": [n, n],
+        "centers": centers,
+        "background": f"hadron/clay/board{n}-grass.svg",
+        "charImages": {
+            "r": {"image": "hadron/clay/red.svg", "scale": 1.08},
+            "b": {"image": "hadron/clay/blue.svg", "scale": 1.08},
+            "-": {"image": "hadron/clay/dot.svg", "scale": 1}
+        },
+        # Red = liquid bubble, Blue = funny slide (Mixkit). Each file starts
+        # with a short silence so the sound begins when the clay touches the
+        # board.
+        "sounds": {
+            "r": "hadron/red-mixkit-liquid-bubble-3000-contact.wav",
+            "b": "hadron/blue-mixkit-funny-video-game-slide-2888-contact.wav"
+        }
+    }
+
+    # Pebble · Coral & Cobalt: matte soft-clay tiles with a soft landing.
+    pebble = {
+        "space": [n, n],
+        "centers": centers,
+        "background": f"hadron/pebble/board{n}.svg",
+        "charImages": {
+            "r": {"image": "hadron/pebble/coral-cobalt-red.svg", "scale": 1},
+            "b": {"image": "hadron/pebble/coral-cobalt-blue.svg", "scale": 1},
+            "-": {"image": "hadron/pebble/dot.svg", "scale": 1}
+        },
+        "sounds": {"r": "ttt/X.mp3", "b": "ttt/O.mp3"}
+    }
+
+    # Living Glass: a translucent board with recessed cells and domed tiles
+    # that settle with a light spring. Sounds are the reverse of Sculpted
+    # Clay: Blue = liquid bubble, Red = funny slide.
+    living_glass = {
+        "space": [n, n],
+        "centers": centers,
+        "background": f"hadron/glass/board{n}.svg",
+        "charImages": {
+            "r": {"image": "hadron/glass/red.svg", "scale": 1},
+            "b": {"image": "hadron/glass/blue.svg", "scale": 1},
+            "-": {"image": "hadron/glass/dot.svg", "scale": 1}
+        },
+        "sounds": {
+            "b": "hadron/red-mixkit-liquid-bubble-3000-contact.wav",
+            "r": "hadron/blue-mixkit-funny-video-game-slide-2888-contact.wav"
+        }
+    }
+
+    return {
+        "defaultTheme": "Sculpted Clay",
+        "themes": {
+            "Sculpted Clay": sculpted_clay,
+            "Pebble · Coral & Cobalt": pebble,
+            "Living Glass": living_glass,
+            "regular": {
+                "space": [n, n],
+                # Character i of the position string is cell i, A1 to E5 row
+                # by row; row 1 is drawn at the bottom, as in the text interface.
+                "centers": [[i % n + 0.5, n - 1 - i // n + 0.5] for i in range(n * n)],
+                "background": f"hadron/{n}x{n}grid.svg",
+                # A placed tile colours its whole cell. The grid is drawn
+                # again over the tiles so the lines stay visible.
+                "charImages": {
+                    "r": {"image": "hadron/red.svg", "scale": 1.01},
+                    "b": {"image": "hadron/blue.svg", "scale": 1.01}
+                },
+                "foreground": f"hadron/{n}x{n}grid.svg",
+                "circleButtonRadius": 0.22,
+                # one placement sound per player, as in Tic-Tac-Toe
+                "sounds": {"r": "ttt/X.mp3", "b": "ttt/O.mp3"},
+                "animationType": "entityFade"
+            }
+        }
+    }
+
 def get_hareandhounds(variant_id):
     def hareandhounds_iadata(name, width, num_width):
         main_centers = [[40 * i + 50, 40 * j + 10] for i in range(num_width) for j in range(3)]
@@ -3378,6 +3480,7 @@ image_autogui_data_funcs = {
     "gobbletgobblers": get_gobblet_gobblers,
     "graphgame": get_graphgame,
     "towersofhanoi": get_towersofhanoi,
+    "hadron": get_hadron,
     "hareandhounds": get_hareandhounds,
     "hashi":get_hashi,
     "hexapawn": get_hexapawn,
