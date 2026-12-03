@@ -720,15 +720,17 @@ def get_chungtoi(variant_id):
     }
 
 def get_breakthrough(variant_id):
-    # variant_id looks like "3x5": cols x rows.
-    cols, rows = map(int, variant_id.split('x'))
+    # variant_id is "3x5" (original boards) or "3x7_p2" (cols x rows, pawn
+    # rows); the board picture depends only on cols x rows.
+    size = variant_id.split('_')[0]
+    cols, rows = map(int, size.split('x'))
     return {
         "defaultTheme": "regular",
         "themes": {
             "regular": {
                 "space": [cols, rows],
                 "centers": [[0.5 + i % cols, rows - 0.5 - i // cols] for i in range(rows * cols)],  # o (first to move) on row 0, drawn at the bottom
-                "background": f"breakthrough/{variant_id}.svg",
+                "background": f"breakthrough/{size}.svg",
                 "charImages": {
                     "x": {"image": "breakthrough/o.svg", "scale": 1},  # x is drawn blue (top)
                     "o": {"image": "breakthrough/x.svg", "scale": 1},  # o is drawn yellow (bottom, starts)
@@ -2400,6 +2402,28 @@ def get_pegsolitaire(variant_id):
         }
     }
 
+def get_dorvoncag(variant_id):
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [100, 100],
+                # 0: centre, 1: top-right, 2: top-left, 3: bottom-left, 4: bottom-right
+                "centers": [[50, 50], [90, 10], [10, 10], [10, 90], [90, 90]],
+                "background": "dorvoncag/board.svg",
+                "charImages": {
+                    "x": {"image": "general/bluepiece.svg", "scale": 15},
+                    "o": {"image": "general/redpiece.svg", "scale": 15}
+                },
+                "entitiesOverArrows": True,
+                "sounds": {
+                    "x": "general/slide.mp3"
+                },
+                "animationType": "simpleSlides"
+            }
+        }
+    }
+
 def get_ponghauki(variant_id):
     return {
         "defaultTheme": "regular",
@@ -3541,6 +3565,7 @@ image_autogui_data_funcs = {
     "othello": get_othello,
     "pancakes": get_pancakes,
     "pegsolitaire": get_pegsolitaire,
+    "dorvoncag": get_dorvoncag,
     "ponghauki": get_ponghauki,
     "quickchess": get_quickchess,
     "quickcross": get_quickcross,
