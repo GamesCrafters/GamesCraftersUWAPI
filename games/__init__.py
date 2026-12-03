@@ -230,6 +230,7 @@ games = {
         gui='v3'),
 
     'boop': Game(
+        style=(GameStyle.CONNECTION, GameStyle.DARTBOARD, GameStyle.PARTISAN),
         name='Boop',
         variants={
             '4x4': Variant(
@@ -287,6 +288,7 @@ games = {
     ),
 
     'bug': Game(
+        style=(GameStyle.BLOCKING, GameStyle.PARTISAN),
         name='Bug',
         variants={
             'Regular': Variant(
@@ -1033,6 +1035,7 @@ games = {
     ),
 
      'rota': Game(
+        style=(GameStyle.DARTBOARD, GameStyle.REARRANGER, GameStyle.PARTISAN),
         name="Rota",
         variants={
             'regular': Variant(
@@ -1489,6 +1492,7 @@ games = {
     ),
 
     'onitama': Game(
+        style=(GameStyle.CHASING, GameStyle.PARTISAN),
         name='Onitama',
         variants={
             '3x4': Variant(
