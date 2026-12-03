@@ -421,6 +421,7 @@ games = {
         gui='v3'),
 
     'clusterfuss': Game(
+        style=(GameStyle.REARRANGER, GameStyle.PARTISAN),
         name='Clusterfuss',
         variants={
             variant_id: Variant(
