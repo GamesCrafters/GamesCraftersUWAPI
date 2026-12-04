@@ -412,11 +412,33 @@ games = {
         style=(GameStyle.BLOCKING, GameStyle.PARTISAN),
         variants={
             variant_id: Variant(
-                name=variant_id,
+                # '<size>-misere': the player with no legal move wins.
+                # 5x4 has no misere variant (not solved yet).
+                name=variant_id.replace('-misere', ' Misere'),
                 data_provider=GamesmanPy,
                 data_provider_game_id='clobber',
                 data_provider_variant_id=variant_id,
-                gui='v3') for variant_id in ['3x4', '3x6', '5x3', '5x4']
+                gui='v3') for variant_id in [
+                    '3x4', '3x6', '5x3', '5x4',
+                    '3x4-misere', '3x6-misere', '5x3-misere']
+        },
+        gui='v3'),
+
+    'clusterfuss': Game(
+        style=(GameStyle.REARRANGER, GameStyle.PARTISAN),
+        name='Clusterfuss',
+        variants={
+            variant_id: Variant(
+                # '<size>-misere' is the misere variant of board '<size>': the
+                # side to move with no checkers left wins instead of losing.
+                name=variant_id.replace('-misere', ' Misere'),
+                data_provider=GamesmanPy,
+                data_provider_game_id='clusterfuss',
+                data_provider_variant_id=variant_id,
+                gui='v3') for variant_id in [
+                    size + mode
+                    for mode in ['', '-misere']
+                    for size in ['2x2', '2x3', '3x3', '4x4', '4x5', '5x5']]
         },
         gui='v3'),
 

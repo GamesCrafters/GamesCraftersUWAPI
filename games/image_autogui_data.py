@@ -673,6 +673,8 @@ def get_breakthrough(variant_id):
     }
 
 def get_clobber(variant_id):
+    # '<size>-misere' plays on the same board as '<size>'.
+    size = variant_id.removesuffix('-misere')
     def get_theme(cols, rows):
         return {
             "defaultTheme": "regular",
@@ -680,7 +682,7 @@ def get_clobber(variant_id):
                 "regular": {
                     "space": [cols, rows],
                     "centers": [[0.5 + i % cols, 0.5 + i // cols] for i in range(rows * cols)],
-                    "background": f"clobber/{variant_id}.svg",
+                    "background": f"clobber/{size}.svg",
                     "charImages": {
                         "x": {"image": "general/blackpiece.svg", "scale": 1},
                         "o": {"image": "general/whitepiece.svg", "scale": 1},
@@ -693,11 +695,49 @@ def get_clobber(variant_id):
                 }
             }
         }
-    match variant_id:
+    match size:
         case '3x4': return get_theme(3, 4)
         case '3x6': return get_theme(3, 6)
         case '5x3': return get_theme(5, 3)
         case '5x4': return get_theme(5, 4)
+
+def get_clusterfuss(variant_id):
+    # Variant ids are '<rows>x<cols>', or '<rows>x<cols>-misere' for the misere
+    # variant, which plays on the same board and so uses the same SVG.
+    # Centers are the cells in row-major order
+    # from the top-left, matching GamesmanPy clusterfuss.py, listed twice: the
+    # position string has a second layer of rows * cols characters where 's'
+    # rings the checker selected by the first click of a two-click capture.
+    # Keeping the ring in its own layer leaves the checker's own character
+    # unchanged, so simpleSlides still slides it on the capture. The last
+    # center is the pass-turn button (as in Othello) in a 0.7-high strip below
+    # the board, for a player with no legal move.
+    # Player 1 (x, Blue in GamesmanPy) moves first.
+    size = variant_id.removesuffix('-misere')
+    rows, cols = map(int, size.split('x'))
+    cells = [[0.5 + i % cols, 0.5 + i // cols] for i in range(rows * cols)]
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [cols, rows + 0.7],
+                "centers": cells + cells + [[cols / 2, rows + 0.35]],
+                "background": f"clusterfuss/{size}.svg",
+                "charImages": {
+                    "x": {"image": "general/bluepiece.svg", "scale": 0.8},
+                    "o": {"image": "general/redpiece.svg", "scale": 0.8},
+                    "s": {"image": "clusterfuss/selected.svg", "scale": 0.8},
+                    "P": {"image": "othello/P.svg", "scale": 0.6},
+                },
+                "circleButtonRadius": 0.15,
+                "arrowWidth": 0.1,
+                "sounds": {
+                    "x": "general/slideThenRemove.mp3",
+                },
+                "animationType": "simpleSlides",
+            }
+        }
+    }
 
 def get_clock_solitaire(variant_id):
     scale = 1
@@ -3356,6 +3396,7 @@ image_autogui_data_funcs = {
     "chomp": get_chomp,
     "chopsticks": get_chopsticks,
     "clobber": get_clobber,
+    "clusterfuss": get_clusterfuss,
     "clocksolitaire": get_clock_solitaire,
     "connect4": get_connect4,
     "connect4twist": get_connect4twist,
