@@ -1064,6 +1064,25 @@ games = {
         },
         custom_variant=kayles_custom_start,
         gui='v3'),
+    
+    'kaninariebi': Game(
+        name='Kani Nari Ebi',
+        variants={
+            # Only the solved same-type bonding variants. The data provider
+            # variant id is the GamesmanClassic option number.
+            variant_id: Variant(
+                name=name,
+                data_provider=GamesmanClassic,
+                data_provider_game_id='kaninariebi',
+                data_provider_variant_id=option,
+                gui='v3')
+            for variant_id, name, option in (
+                ('3x5', '3×5', 3),
+                ('4x5', '4×5', 5),
+                ('5x3', '5×3', 4),
+            )
+        },
+        gui='v3'),
 
     'kaooa': Game(
         name='Kaooa',

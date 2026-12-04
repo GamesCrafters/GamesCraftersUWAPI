@@ -42,6 +42,7 @@ get_<game>(variant_id) should return JSON of the following form:
 (Scroll all the way down for Step 2).
 
 """
+
 def get_snakestale(variant_id):
     width, height = (5, 4) if variant_id == "lvl5" else (4, 4)
 
@@ -1478,7 +1479,51 @@ def get_joust(variant_id):
             }
         }
     }
-    
+
+
+def get_kaninariebi(variant_id):
+    dimensions = {'3x5': (3, 5), '4x5': (4, 5), '5x3': (5, 3)}.get(variant_id)
+    if dimensions is None:
+        return None
+    rows, cols = dimensions
+    # Every board is centered in a square area so all variants display with
+    # the same overall shape, with the action buttons in a row below it.
+    size = max(rows, cols)
+    x_offset, y_offset = (size - cols) / 2, (size - rows) / 2
+    # Row-major board indices agree with both game implementations. Reserve
+    # the next five centers in GamesmanPy's UP, DOWN, YES, NO, END order.
+    centers = [[x_offset + col + 0.5, y_offset + row + 0.5]
+               for row in range(rows) for col in range(cols)]
+    centers += [[size * fraction, size + 0.6]
+                for fraction in (0.1, 0.3, 0.5, 0.7, 0.9)]
+    return {
+        "defaultTheme": "standard",
+        "themes": {
+            "standard": {
+                "space": [size, size + 1.2],
+                "centers": centers,
+                "background": f"kaninariebi/board-{rows}x{cols}.svg",
+                "charImages": {
+                    "C": {"image": "kaninariebi/p1-crab.svg", "scale": 0.8},
+                    "S": {"image": "kaninariebi/p1-shrimp.svg", "scale": 0.8},
+                    "c": {"image": "kaninariebi/p2-crab.svg", "scale": 0.8},
+                    "s": {"image": "kaninariebi/p2-shrimp.svg", "scale": 0.8},
+                    **{token: {"image": f"kaninariebi/{action}.svg", "scale": size * 0.16}
+                       for token, action in zip("UDYNE", ("up", "down", "yes", "no", "end"))},
+                },
+                "sounds": {
+                    "x": "kaninariebi/slide.mp3",
+                    "c": "general/slide.mp3",
+                    "p": "general/place.mp3",
+                },
+                "arrowWidth": 0.08,
+                "textButtonFontSize": 0.22,
+                "animationType": "simpleSlides",
+                "defaultAnimationWindow": [0, rows * cols],
+            }
+        }
+    }
+
 def get_kayles(variant_id):
     size = int(variant_id)
     if size == 1:
@@ -3386,6 +3431,7 @@ image_autogui_data_funcs = {
     "jan": get_jan,
     "jenga": get_jenga,
     "joust": get_joust,
+    "kaninariebi": get_kaninariebi,
     "kayles": get_kayles,
     "kaooa": get_kaooa, 
     "klotski": get_klotski,
