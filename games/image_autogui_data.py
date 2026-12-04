@@ -42,6 +42,49 @@ get_<game>(variant_id) should return JSON of the following form:
 (Scroll all the way down for Step 2).
 
 """
+
+def get_boop(variant_id):
+    size = 4
+    board = [[i % size + 0.5, size - i // size + 0.5] for i in range(size * size)]
+    pieces = 3
+    slot_xs = [2.0, 1.0, 3.0]
+    p1_supply = [[x, 5.535] for x in slot_xs[:pieces]]
+    p2_supply = [[x, 0.465] for x in slot_xs[:pieces]]
+    kitten_buttons = [[x - 0.25, y] for x, y in board]
+    cat_buttons = [[x + 0.25, y] for x, y in board]
+    nudges = {(1, 0): (0, -0.3), (0, 1): (-0.3, 0), (1, 1): (-0.22, 0.22), (1, -1): (0.22, 0.22)}
+    line_centers = []
+    for y in range(size):
+        for x in range(size):
+            for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)):
+                if 0 <= x + 2 * dx < size and 0 <= y + 2 * dy < size:
+                    mx, my = board[(y + dy) * size + x + dx]
+                    line_centers.append([mx + nudges[(dx, dy)][0], my + nudges[(dx, dy)][1]])
+
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [4, 6],
+                "centers": board + p1_supply + p2_supply + kitten_buttons + cat_buttons + line_centers,
+                "background": "boop/boards.svg",
+                "charImages": {
+                    "k": {"image": "boop/kitteno.svg", "scale": 0.85},
+                    "K": {"image": "boop/cato.svg", "scale": 0.85},
+                    "l": {"image": "boop/kitteng.svg", "scale": 0.85},
+                    "L": {"image": "boop/catg.svg", "scale": 0.85},
+                    "a": {"image": "boop/kittent.svg", "scale": 0.5},
+                    "b": {"image": "boop/catt.svg", "scale": 0.5}
+                },
+                "arrowWidth": 0.06,
+                "entitiesOverArrows": False,
+                "sounds": {"x": "general/place.mp3"},
+                "animationType": "entityFade"
+            }
+        }
+    }
+
+
 def get_snakestale(variant_id):
     width, height = (5, 4) if variant_id == "lvl5" else (4, 4)
 
@@ -405,6 +448,35 @@ def get_bishoppuzzle(variant_id):
                 "arrowWidth": 0.1,
                 "sounds": {"x": "general/slide.mp3"},
                 "animationType": "simpleSlides"
+            }
+        }
+    }
+
+def get_bug(variant_id):
+    return {
+        "defaultTheme": "default",
+        "themes": {
+            "default": {
+                "space": [868, 802],
+                "centers": [
+                    [261, 101], [434.2, 101], [607.4, 101],                           # row 1: 11 12 13
+                    [174.4, 251], [347.6, 251], [520.8, 251], [694.0, 251],           # row 2: 21 22 23 24
+                    [87.8, 401], [261.0, 401], [434.2, 401], [607.4, 401], [780.6, 401],  # row 3: 31 32 33 34 35
+                    [174.4, 551], [347.6, 551], [520.8, 551], [694.0, 551],           # row 4: 41 42 43 44
+                    [261.0, 701], [434.2, 701], [607.4, 701]                       # row 5: 51 52 53
+                ],
+            "background": "bug/board.svg",
+            "charImages": {
+                    "b": {"image": "bug/bhex.svg", "scale": 190},
+                    "r": {"image": "bug/rhex.svg", "scale": 190},
+                },
+                "circleButtonRadius": 30,
+                "entitiesOverArrows": True,
+                "sounds": {
+                    "e": "/chomp/chomp.mp3.mp3",
+                    "p": "general/place.mp3"
+                },
+                "animationType": "simpleSlides",
             }
         }
     }
@@ -3242,7 +3314,42 @@ def get_yote(variant_id):
         data_regular["centers"] = data_regular["centers"] + [[5, 5], [35, 5]]
     return data
 
+
+def get_onitama(variant_id):
+    square_centers = [[6 + 12 * (i % 3), 6 + 12 * (i // 3)] for i in range(12)]
+    card_centers = [[46, 8], [62, 8], [46, 24], [46, 40], [62, 40], [62, 24]]
     
+    cards = {"h": "horse", "g": "goose", "e": "elephant", "n": "mantis", "r": "rat"}
+    card_images = {}
+    for char, card in cards.items():
+        card_images[char] = {"image": f"onitama/cards/{card}.svg", "scale": 11.5}
+        card_images[char.upper()] = {"image": f"onitama/cards/{card}-flipped.svg", "scale": 11.5}
+        
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [72, 48],
+                "centers": square_centers + card_centers,
+                "background": "onitama/3x4_board_v3.svg", 
+                "charImages": {
+                    "p": {"image": "onitama/bluepawn.svg", "scale": 10},
+                    "m": {"image": "onitama/blueking.svg", "scale": 10},
+                    "P": {"image": "onitama/redpawn.svg", "scale": 10},
+                    "M": {"image": "onitama/redking.svg", "scale": 10},
+                    "s": {"image": "onitama/selected.svg", "scale": 11.5},
+                    **card_images,
+                },
+                "arrowWidth": 1.5,
+                "selectionFrame": "s",
+                "circleButtonRadius": 2,
+                "sounds": {"x": "general/slide.mp3"},
+                "animationType": "simpleSlides", 
+            }
+        }
+    }
+
+
 def get_orbito(variant_id):
     data = {
         "defaultTheme": "regular",
@@ -3330,6 +3437,50 @@ def get_sokoban(variant_id):
         }
     }
 
+
+
+def get_rota(variant_id):
+    centers = [
+        [50.5025, 50.5025],   [100, 30],  [149.4975, 50.5025],    # 0 1 2
+        [30, 100],            [100, 100], [170, 100],             # 3 4 5
+        [50.5025, 149.4975],  [100, 170], [149.4975, 149.4975],   # 6 7 8
+    ]
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [200, 200],
+                "background": "rota/background.svg",
+                "centers": centers,
+                "charImages": {
+                    "X": {"image": "general/bluepiece.svg", "scale": 25},
+                    "O": {"image": "general/redpiece.svg", "scale": 25},
+                },
+                "arrowWidth": 2.5,
+                "sounds": {
+                    "x": "general/place.mp3",
+                },
+                "animationType": "simpleSlides",
+            }
+        }
+    }
+
+def get_bug_classic(variant_id):
+    """Bug served by GamesmanClassic (src/mbug.c).
+
+    The Classic port's AutoGUI strings are byte-identical to the GamesmanPy
+    Bug module, which draws player 1 as 'w' and player 2 as 'b'. get_bug()
+    above maps 'r'/'b' tiles, so reuse its 'r' tile for 'w' and leave
+    get_bug() itself unchanged.
+    """
+    data = get_bug(variant_id)
+    for theme in data["themes"].values():
+        images = theme["charImages"]
+        if "w" not in images and "r" in images:
+            images["w"] = dict(images["r"])
+    return data
+
+
 """
 ===== STEP 2 ===== 
 Add your function to the image_autogui_data_funcs dict in alphabetical order by game_id.
@@ -3346,8 +3497,10 @@ image_autogui_data_funcs = {
     "allqueenschess": get_allqueenschess,
     "baghchal": get_baghchal,
     "beeline": get_beeline,
+    "boop": get_boop,
     "bishoppuzzle": get_bishoppuzzle,
     "breakthrough": get_breakthrough,
+    "bug": get_bug_classic,
     "change": get_change,
     "chess": get_chess,
     "chinesecheckers": get_chinesecheckers,
@@ -3407,6 +3560,7 @@ image_autogui_data_funcs = {
     "nqueens": get_nqueens,
     "nutictactoe": get_nutictactoe,
     "oddoreven": get_oddoreven,
+    "onitama": get_onitama,
     "orbito" : get_orbito, 
     "othello": get_othello,
     "pancakes": get_pancakes,
@@ -3416,6 +3570,7 @@ image_autogui_data_funcs = {
     "quickchess": get_quickchess,
     "quickcross": get_quickcross,
     "quixo": get_quixo,
+    "rota" : get_rota,
     "rubikscube": get_rubikscube,
     "rubiksmagic": get_rubiksmagic,
     "rushhour": get_rushhour,
