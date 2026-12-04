@@ -10,6 +10,7 @@ game is removed or re-solved on purpose, update CANARIES in the same change.
 The response format is specified in GamesCraftersStatus/docs/DATA_FORMATS.md, and
 the design and troubleshooting are in GamesCraftersStatus/docs/HEALTH.md.
 """
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
@@ -48,6 +49,22 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
+def _safe_word(value) -> str:
+    """A value from a solver, made safe to put in the public detail string.
+
+    Real position values are short lowercase words and remoteness is a whole
+    number; anything else could be arbitrary text, so it is not copied. Same
+    rule as the prober (safe_word in GamesCraftersStatus/prober/probe.py).
+    """
+    if isinstance(value, bool):
+        return 'unexpected'
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, str) and re.fullmatch(r'[a-z]{1,12}', value):
+        return value
+    return 'unexpected'
+
+
 def _check(component_id: str) -> tuple:
     """Return (status, latency in ms or None, detail) for one backend."""
     game_id, variant_id, position, value, remoteness = CANARIES[component_id]
@@ -67,8 +84,11 @@ def _check(component_id: str) -> tuple:
     got = (data.get('positionValue'), data.get('remoteness'))
     if not data:
         return 'down', latency_ms, 'canary returned no data'
+    if got[0] is None or got[1] is None:
+        return 'down', latency_ms, f"canary mismatch: expected {value}/{remoteness}, got nothing"
     if got != (value, remoteness):
-        return 'down', latency_ms, f"canary mismatch: expected {value}/{remoteness}, got {got[0]}/{got[1]}"
+        return 'down', latency_ms, (f"canary mismatch: expected {value}/{remoteness}, "
+                                    f"got {_safe_word(got[0])}/{_safe_word(got[1])}")
     if not data.get('moves'):
         return 'down', latency_ms, 'canary returned no moves'
     return 'ok', latency_ms, 'canary ok'

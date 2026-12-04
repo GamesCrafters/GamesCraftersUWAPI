@@ -56,6 +56,19 @@ def test_wrong_answer_is_down(monkeypatch):
     assert component['detail'] == 'canary mismatch: expected win/7, got lose/3'
 
 
+def test_mismatch_detail_never_copies_arbitrary_text(monkeypatch):
+    # The detail is public, so only short lowercase words and whole numbers are copied from a solver.
+    answer(monkeypatch, 'solver-classic', lambda p: {'positionValue': '<b>Traceback: /home/x</b>', 'remoteness': 'DROP TABLE', 'moves': [1]})
+    component = health.health_report()['components']['solver-classic']
+    assert component['detail'] == 'canary mismatch: expected win/7, got unexpected/unexpected'
+
+
+def test_missing_value_is_down(monkeypatch):
+    answer(monkeypatch, 'solver-py', lambda p: {'moves': [1]})
+    component = health.health_report()['components']['solver-py']
+    assert (component['status'], component['detail']) == ('down', 'canary mismatch: expected win/3, got nothing')
+
+
 def test_no_data_is_down(monkeypatch):
     # Providers swallow backend errors and return {}, so this is what a failed query looks like.
     answer(monkeypatch, 'solver-puzzles', lambda p: {})
