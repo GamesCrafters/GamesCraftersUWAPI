@@ -13,6 +13,7 @@ from .chinesechess import RegularChineseChessVariant
 from .Jenga import Jenga
 from .EuclidsGame import EuclidsGame
 from .Ghost import Ghost
+from .fjords_random import FjordsRandomVariant
 
 """
     All one-player (puzzle) games and two-player games should be
@@ -689,6 +690,20 @@ games = {
                 data_provider_variant_id=2,
                 gui='v3')
         },
+        gui='v3'),
+
+    'fjords': Game(
+        name='Fjords',
+        variants={
+            'regular': Variant(
+                name='Regular',
+                data_provider=GamesmanPy,
+                data_provider_game_id='fjords',
+                data_provider_variant_id='regular',
+                gui='v3'),
+            'random': FjordsRandomVariant(n_boards=50),
+        },
+        style=(GameStyle.BLOCKING, GameStyle.DARTBOARD, GameStyle.PARTISAN),
         gui='v3'),
 
     'flowfree': Game(
