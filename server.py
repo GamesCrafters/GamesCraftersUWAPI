@@ -7,6 +7,8 @@ from games.models import Value, Remoteness
 from games.tags import game_tags, vocabulary
 from md_api import md_instr
 
+from health import health_report
+
 app = Flask(__name__)
 CORS(app)
 
@@ -263,6 +265,10 @@ def get_instructions(game_id: str, variant_id: str) -> dict[str: str]:
         locale = request.args.get('locale', 'en')
         return {'instructions': md_instr(game_type, game_id, locale)}
     return error('Game')
+
+@app.route('/health/')
+def get_health():
+    return health_report()
 
 if __name__ == '__main__':
     app.run(port=8082)
