@@ -158,3 +158,7 @@ This file sets up the server and runs it from the given port in main.
       - `/nqueens/4/instructions/?locale=en-US` (English instructions for NQueens Puzzle)
       - `/nqueens/4/instructions/?locale=es` (Spanish instructions for NQueens Puzzle)
 
+- `/health/` :
+  - Returns whether each solver backend (GamesmanClassic, GamesmanOne, GamesmanPuzzles, GamesmanPy) can serve solved data. For each one, it pings the solver and then asks one position whose answer is known. It always responds with HTTP 200, and the report is cached for 30 seconds.
+    - Each entry under `components` has `status` (`"ok"` or `"down"`), `latencyMs` and a short `detail` such as `"canary ok"` or `"solver unreachable: ConnectionError"`.
+    - The known-answer positions are `CANARIES` in `health.py`. The same ones are in the [GamesCraftersStatus](https://github.com/GamesCrafters/GamesCraftersStatus) prober config, so change both together. Details: [HEALTH.md](https://github.com/GamesCrafters/GamesCraftersStatus/blob/main/docs/HEALTH.md).
