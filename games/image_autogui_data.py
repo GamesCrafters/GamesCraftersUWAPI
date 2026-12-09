@@ -1951,22 +1951,52 @@ def get_mutorere(variant_id):
         }
     }
 
+
 def get_neutron(variant_id):
+    if variant_id in ('regular', '0', '1', '2', '3', '4'):
+        width, height = 5, 5
+    else:
+        width, height = map(int, variant_id.split("x"))
+
     return {
-        "defaultTheme": "regular",
+        "defaultTheme": "basic",
         "themes": {
-            "regular": {
-                "space": [5, 5],
-                "centers": [[i % 5 + 0.5, i // 5 + 0.5] for i in range(25)],
-                "background": "general/checkerboard_gray_5x5.svg",
+            "basic": {
+                "space": [width, height],
+                "centers": [
+                    [i % width + 0.5, i // width + 0.5]
+                    for i in range(width * height)
+                ],
+                "background": f"neutron/{width}x{height}.svg",
                 "charImages": {
-                    "X": {"image": "general/bluepiece.svg", "scale": 1},
-                    "O": {"image": "general/redpiece.svg", "scale": 1},
-                    "N": {"image": "general/whitepiece.svg", "scale": 1}
+                    "A": {
+                        "image": "general/bluepiece.svg",
+                        "scale": 0.85
+                    },
+                    "B": {
+                        "image": "general/redpiece.svg",
+                        "scale": 0.85
+                    },
+                    "O": {
+                        "image": "general/redpiece.svg",
+                        "scale": 0.85
+                    },
+                    "X": {
+                        "image": "general/bluepiece.svg",
+                        "scale": 0.85
+                    },
+                    "N": {
+                        "image": "general/whitepiece.svg",
+                        "scale": 0.85
+                    }
                 },
+
                 "entitiesOverArrows": True,
                 "arrowWidth": 0.06,
-                "sounds": {"x": "general/slide.mp3"},
+                "circleButtonRadius": 0.15,
+                "sounds": {
+                    "x": "general/slide.mp3"
+                },
                 "animationType": "simpleSlides"
             }
         }

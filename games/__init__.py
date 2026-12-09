@@ -1290,19 +1290,47 @@ games = {
         },
         gui='v3'),
 
-    'neutron' : Game(
-        name = 'Neutron' ,
+    'neutron': Game(
+        name='Neutron',
         style=(GameStyle.BLOCKING, GameStyle.PARTISAN),
         variants={
             'regular': Variant(
-                name = 'Home Row Wins',
+                name='Home Row Wins',
                 data_provider=GamesmanOne,
-                data_provider_game_id = 'neutron' ,
-                data_provider_variant_id = '0' ,
-                gui = 'v3',
+                data_provider_game_id='neutron',
+                data_provider_variant_id="0",
+                gui='v3'
             ),
+            '1': Variant(
+                name='Reverse Goal',
+                data_provider=GamesmanOne,
+                data_provider_game_id='neutron',
+                data_provider_variant_id=1,
+                gui='v3'
+            ),
+            '2': Variant(
+                name='Neutron Moves One Square',
+                data_provider=GamesmanOne,
+                data_provider_game_id='neutron',
+                data_provider_variant_id=2,
+                gui='v3'
+            ),
+            '3': Variant(
+                name='All Pieces Move One Square',
+                data_provider=GamesmanOne,
+                data_provider_game_id='neutron',
+                data_provider_variant_id=3,
+                gui='v3'
+            ),
+            '4': Variant(
+                name='Pieces Move One Square, Neutron Slides',
+                data_provider=GamesmanOne,
+                data_provider_game_id='neutron',
+                data_provider_variant_id=4,
+                gui='v3'
+            )
         },
-    gui = 'v3'),
+        gui='v3'),
 
     'nim': Game(
         name='Nim',
