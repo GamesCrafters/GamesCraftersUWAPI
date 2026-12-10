@@ -1047,6 +1047,65 @@ def get_fivefieldkono(variant_id):
         }
     }
 
+def get_fjords(variant_id):
+    # 5x5 triangular grid: even rows are shifted right by half a cell and
+    # rows are sqrt(3)/2 apart, so every edge is one unit long.
+    row_height = 0.8660254
+    vertex_centers = [
+        [i % 5 + 0.5 + (0.5 if (i // 5) % 2 == 0 else 0), 0.5 + (i // 5) * row_height]
+        for i in range(25)
+    ]
+    # Shaded stones for pieces and small dots for move buttons, so buttons
+    # (filled with the flat turn color when hints are off) never look like pieces.
+    char_images = {
+        "B": {"image": "general/bluepiece.svg", "scale": 0.8},
+        "R": {"image": "general/redpiece.svg", "scale": 0.8},
+    }
+
+    if variant_id == "regular":
+        centers = vertex_centers
+        background = "fjords/regular.svg"
+    else:
+        # Random boards draw edges and empty vertices from the position
+        # string: one center per possible grid edge (its midpoint), then the
+        # 25 vertices. Edge order must match Fjords._grid_edge_slots in
+        # GamesmanPy: every grid edge (i, j) with i < j, sorted.
+        edges = []
+        for i in range(25):
+            row, col = divmod(i, 5)
+            down_diagonal = col + 1 if row % 2 == 0 else col - 1
+            for ncol, nrow in [(col + 1, row), (col, row + 1), (down_diagonal, row + 1)]:
+                if 0 <= ncol < 5 and nrow < 5:
+                    edges.append((i, nrow * 5 + ncol))
+        edge_centers = [
+            [(vertex_centers[i][0] + vertex_centers[j][0]) / 2, (vertex_centers[i][1] + vertex_centers[j][1]) / 2]
+            for i, j in sorted(edges)
+        ]
+        centers = edge_centers + vertex_centers
+        background = "fjords/blank.svg"
+        char_images = {
+            **char_images,
+            "o": {"image": "fjords/vertex.svg", "scale": 1},
+            "h": {"image": "fjords/edge_h.svg", "scale": 1},
+            "r": {"image": "fjords/edge_r.svg", "scale": 1},
+            "l": {"image": "fjords/edge_l.svg", "scale": 1},
+        }
+
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [5.5, 1 + 4 * row_height],
+                "centers": centers,
+                "background": background,
+                "charImages": char_images,
+                "circleButtonRadius": 0.13,
+                "sounds": {"x": "general/place.mp3"},
+                "animationType": "entityFade",
+            }
+        }
+    }
+
 def get_flowfree(variant_id):
     return {
         "defaultTheme": "regular",
@@ -3370,6 +3429,7 @@ image_autogui_data_funcs = {
     "euclidsgame": get_euclidsgame,
     "expantix": get_expantix,
     "fivefieldkono": get_fivefieldkono,
+    "fjords": get_fjords,
     "flowfree": get_flowfree,
     "fourfieldkono": get_fourfieldkono,
     "forestfox": get_forestfox,
