@@ -213,11 +213,11 @@ games = {
                 data_provider_variant_id='regular',
                 gui='v3'
             ) ,
-            'Reversed': Variant(
+            'Misere': Variant(
                 name='Reversed',
                 data_provider=GamesmanPy,
                 data_provider_game_id='bug',
-                data_provider_variant_id='reversed',
+                data_provider_variant_id='misere',
                 gui='v3'
             )
         },
