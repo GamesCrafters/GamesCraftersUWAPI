@@ -274,6 +274,29 @@ games = {
         gui='v3'
     ),
 
+    'bug': Game(
+        name='Bug',
+        style=(GameStyle.BLOCKING, GameStyle.PARTISAN),
+        variants={
+            'Regular': Variant(
+                name='Regular',
+                data_provider=GamesmanPy,
+                data_provider_game_id='bug',
+                data_provider_variant_id='regular',
+                gui='v3'
+            ) ,
+            'Misere': Variant(
+                name='Reversed',
+                data_provider=GamesmanPy,
+                data_provider_game_id='bug',
+                data_provider_variant_id='misere',
+                gui='v3'
+            )
+        },
+        is_two_player_game=True,
+        gui='v3'
+    ),
+
     'change': Game(
         name='Change!',
         style=(GameStyle.REARRANGER, GameStyle.PARTISAN),
