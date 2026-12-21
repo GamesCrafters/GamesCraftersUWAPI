@@ -2238,6 +2238,24 @@ def get_oddoreven(variant_id):
     }
 
 def get_othello(variant_id):
+    from .shard_solver import BOARDS
+    if variant_id in BOARDS:
+        rows, cols = BOARDS[variant_id]
+        theme = {
+            "space": [10 * cols, 10 * (rows + 1)],
+            "centers": [[5 + 10 * (i % cols), 5 + 10 * (i // cols)]
+                        for i in range(rows * cols)] + [[5 * cols, 10 * rows + 5]],
+            "background": f"othello/shard-{variant_id}.svg",
+            "charImages": {
+                "B": {"image": "general/blackpiece.svg", "scale": 9},
+                "W": {"image": "general/whitepiece.svg", "scale": 9},
+                "h": {"image": "general/basichitbox.svg", "scale": 9},
+                "P": {"image": "othello/P.svg", "scale": 7},
+            },
+            "sounds": {"x": "general/place.mp3"},
+            "animationType": "entityFade",
+        }
+        return {"defaultTheme": "regular", "themes": {"regular": theme}}
     char_images = {
         "B": {"image": "general/blackpiece.svg", "scale": 9},
         "W": {"image": "general/whitepiece.svg", "scale": 9},
