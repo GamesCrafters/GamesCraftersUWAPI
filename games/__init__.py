@@ -3,6 +3,7 @@ from .tags import GameStyle, MiscTag, validate_registry
 from .gamesman_classic import GamesmanClassic
 from .gamesman_puzzles import GamesmanPuzzles
 from .gamesman_one import GamesmanOne
+from .shard_solver import ShardSolver, ENABLED as SHARD_BOARDS
 from .gamesman_py import GamesmanPy
 from .chess import RegularChessVariant
 from .tootandotto import TootAndOtto
@@ -1449,7 +1450,10 @@ games = {
                 data_provider=GamesmanClassic,
                 data_provider_game_id='othello',
                 data_provider_variant_id=136,
-                gui='v3')
+                gui='v3'),
+            **{board: Variant(
+                name=board, data_provider=ShardSolver, data_provider_game_id='othello',
+                data_provider_variant_id=board, gui='v3') for board in SHARD_BOARDS},
         },
         gui='v3',
         supports_win_by=True
