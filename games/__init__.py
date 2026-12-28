@@ -198,6 +198,7 @@ games = {
                 data_provider_variant_id='4x4-3pieces-original',
                 gui='v3')
         },
+        style=(GameStyle.DARTBOARD, GameStyle.CONNECTION, GameStyle.PARTISAN),
         gui='v3'),
 
     'bishoppuzzle': Game(
