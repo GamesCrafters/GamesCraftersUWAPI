@@ -673,8 +673,6 @@ def get_breakthrough(variant_id):
     }
 
 def get_clobber(variant_id):
-    # '<size>-misere' plays on the same board as '<size>'.
-    size = variant_id.removesuffix('-misere')
     def get_theme(cols, rows):
         return {
             "defaultTheme": "regular",
@@ -682,7 +680,7 @@ def get_clobber(variant_id):
                 "regular": {
                     "space": [cols, rows],
                     "centers": [[0.5 + i % cols, 0.5 + i // cols] for i in range(rows * cols)],
-                    "background": f"clobber/{size}.svg",
+                    "background": f"clobber/{variant_id}.svg",
                     "charImages": {
                         "x": {"image": "general/blackpiece.svg", "scale": 1},
                         "o": {"image": "general/whitepiece.svg", "scale": 1},
@@ -695,7 +693,7 @@ def get_clobber(variant_id):
                 }
             }
         }
-    match size:
+    match variant_id:
         case '3x4': return get_theme(3, 4)
         case '3x6': return get_theme(3, 6)
         case '5x3': return get_theme(5, 3)

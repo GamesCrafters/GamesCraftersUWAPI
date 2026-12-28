@@ -1,6 +1,11 @@
 from enum import Enum
 from typing import TypedDict, Union
 
+# Timeout for requests to the solver backends. Without one, a hung solver keeps
+# the request (and its thread) waiting forever. Generous so slow but legitimate
+# queries, such as a GamesmanClassic game process starting up, still succeed.
+REQUEST_TIMEOUT_S = 60
+
 class StartPosition(TypedDict):
     position: str
     autoguiPosition: str
