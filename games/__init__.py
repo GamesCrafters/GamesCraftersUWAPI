@@ -278,14 +278,14 @@ games = {
         name='Bug',
         style=(GameStyle.BLOCKING, GameStyle.PARTISAN),
         variants={
-            'Regular': Variant(
+            'regular': Variant(
                 name='Regular',
                 data_provider=GamesmanPy,
                 data_provider_game_id='bug',
                 data_provider_variant_id='regular',
                 gui='v3'
-            ) ,
-            'Misere': Variant(
+            ),
+            'misere': Variant(
                 name='Reversed',
                 data_provider=GamesmanPy,
                 data_provider_game_id='bug',
