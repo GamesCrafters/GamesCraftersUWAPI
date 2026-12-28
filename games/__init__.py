@@ -926,7 +926,8 @@ games = {
         gui='v3',
     ),
 
-     'rota': Game(
+    'rota': Game(
+        style=(GameStyle.DARTBOARD, GameStyle.REARRANGER, GameStyle.PARTISAN),
         name="Rota",
         variants={
             'regular': Variant(
