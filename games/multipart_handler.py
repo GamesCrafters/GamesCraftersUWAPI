@@ -101,12 +101,14 @@ def multipart_wrangle(requested_position, position_data):
         for part_move_obj in position_data['partMoves']:
             if 'from' in part_move_obj: # Source node is an intermediate state
                 autogui_position_string = part_move_obj['from']
-                if autogui_position_string not in intermediate_states:
-                    intermediate_states[autogui_position_string] = Node(autogui_position_string, autogui_position_string)
+                state_id = str(part_move_obj.get('fromId', autogui_position_string))
+                if state_id not in intermediate_states:
+                    intermediate_states[state_id] = Node(state_id, autogui_position_string)
             if 'to' in part_move_obj:   # Destination node is an intermediate state
                 autogui_position_string = part_move_obj['to']
-                if autogui_position_string not in intermediate_states:
-                    intermediate_states[autogui_position_string] = Node(autogui_position_string, autogui_position_string)
+                state_id = str(part_move_obj.get('toId', autogui_position_string))
+                if state_id not in intermediate_states:
+                    intermediate_states[state_id] = Node(state_id, autogui_position_string)
 
         # Step 2: Create Edges
 
@@ -119,12 +121,14 @@ def multipart_wrangle(requested_position, position_data):
         for part_move_obj in position_data['partMoves']:
             from_node, to_node = None, None
             if 'from' in part_move_obj: # Source node is an intermediate state
-                from_node = intermediate_states[part_move_obj['from']]
+                state_id = str(part_move_obj.get('fromId', part_move_obj['from']))
+                from_node = intermediate_states[state_id]
             else:                       # Source node is the real parent position
                 from_node = parent_real_position
             
             if 'to' in part_move_obj:   # Destination node is an intermediate state
-                to_node = intermediate_states[part_move_obj['to']]
+                state_id = str(part_move_obj.get('toId', part_move_obj['to']))
+                to_node = intermediate_states[state_id]
             else:                       # Destination node is one of the real child positions
                 to_node = move_name_to_real_child_position[part_move_obj['full']]
             Node.add_edge(from_node, to_node, part_move_obj)
