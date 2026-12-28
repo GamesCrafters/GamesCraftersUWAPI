@@ -1193,6 +1193,7 @@ games = {
                 ('5x3', '5×3', 4),
             )
         },
+        style=(GameStyle.PARTISAN,),
         gui='v3'),
 
     'kaooa': Game(
