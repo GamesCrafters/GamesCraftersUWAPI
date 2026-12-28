@@ -700,7 +700,9 @@ def get_clobber(variant_id):
         case '5x4': return get_theme(5, 4)
 
 def get_clusterfuss(variant_id):
-    # Variant ids are '<rows>x<cols>'. Centers are the cells in row-major order
+    # Variant ids are '<rows>x<cols>', or '<rows>x<cols>-misere' for the misere
+    # variant, which plays on the same board and so uses the same SVG.
+    # Centers are the cells in row-major order
     # from the top-left, matching GamesmanPy clusterfuss.py, listed twice: the
     # position string has a second layer of rows * cols characters where 's'
     # rings the checker selected by the first click of a two-click capture.
@@ -709,7 +711,8 @@ def get_clusterfuss(variant_id):
     # center is the pass-turn button (as in Othello) in a 0.7-high strip below
     # the board, for a player with no legal move.
     # Player 1 (x, Blue in GamesmanPy) moves first.
-    rows, cols = map(int, variant_id.split('x'))
+    size = variant_id.removesuffix('-misere')
+    rows, cols = map(int, size.split('x'))
     cells = [[0.5 + i % cols, 0.5 + i // cols] for i in range(rows * cols)]
     return {
         "defaultTheme": "regular",
@@ -717,7 +720,7 @@ def get_clusterfuss(variant_id):
             "regular": {
                 "space": [cols, rows + 0.7],
                 "centers": cells + cells + [[cols / 2, rows + 0.35]],
-                "background": f"clusterfuss/{variant_id}.svg",
+                "background": f"clusterfuss/{size}.svg",
                 "charImages": {
                     "x": {"image": "general/bluepiece.svg", "scale": 0.8},
                     "o": {"image": "general/redpiece.svg", "scale": 0.8},
