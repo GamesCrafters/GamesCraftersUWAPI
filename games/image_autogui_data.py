@@ -3561,7 +3561,50 @@ def get_yote(variant_id):
         data_regular["centers"] = data_regular["centers"] + [[5, 5], [35, 5]]
     return data
 
-    
+
+def get_onitama(variant_id):
+    cols = 4 if variant_id == "4x4" else 3
+    board_width = 12 * cols
+    # Centers must match GamesmanClassic's monitama.c: board squares row-major from the top, then the top player's
+    # two cards and waiting card, then the bottom player's two cards and waiting card.
+    square_centers = [[6 + 12 * (i % cols), 6 + 12 * (i // cols)] for i in range(4 * cols)]
+    left, right = board_width + 10, board_width + 26
+    card_centers = [[left, 8], [right, 8], [left, 24], [left, 40], [right, 40], [right, 24]]
+
+    cards = {"h": "horse", "g": "goose", "e": "elephant", "n": "mantis", "r": "rat"}
+    card_images = {}
+    for char, card in cards.items():
+        card_images[char] = {"image": f"onitama/cards/{card}.svg", "scale": 11.5}
+        card_images[char.upper()] = {"image": f"onitama/cards/{card}-flipped.svg", "scale": 11.5}
+
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [board_width + 36, 48],
+                "centers": square_centers + card_centers,
+                "background": f"onitama/{cols}x4_board.svg",
+                "charImages": {
+                    "p": {"image": "onitama/bluepawn.svg", "scale": 10},
+                    "m": {"image": "onitama/blueking.svg", "scale": 10},
+                    "P": {"image": "onitama/redpawn.svg", "scale": 10},
+                    "M": {"image": "onitama/redking.svg", "scale": 10},
+                    "s": {"image": "onitama/selected.svg", "scale": 11.5},
+                    # Turn arrows, drawn in the empty waiting slot.
+                    "d": {"image": "onitama/arrow-down.svg", "scale": 9},
+                    "u": {"image": "onitama/arrow-up.svg", "scale": 9},
+                    **card_images,
+                },
+                "arrowWidth": 1.5,
+                "selectionFrame": "s",
+                "circleButtonRadius": 2,
+                "sounds": {"x": "general/slide.mp3"},
+                "animationType": "simpleSlides",
+            }
+        }
+    }
+
+
 def get_orbito(variant_id):
     data = {
         "defaultTheme": "regular",
@@ -3760,6 +3803,7 @@ image_autogui_data_funcs = {
     "nqueens": get_nqueens,
     "nutictactoe": get_nutictactoe,
     "oddoreven": get_oddoreven,
+    "onitama": get_onitama,
     "orbito" : get_orbito, 
     "othello": get_othello,
     "pancakes": get_pancakes,
