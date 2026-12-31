@@ -882,10 +882,16 @@ games = {
         style=(GameStyle.DARTBOARD, GameStyle.BLOCKING, GameStyle.PARTISAN),
         variants={
             'regular': Variant(
-                name='Regular',
+                name='5x5 (Regular)',
                 data_provider=GamesmanClassic,
                 data_provider_game_id='hadron',
                 data_provider_variant_id=5,
+                gui='v3'),
+            '3x3': Variant(
+                name='3x3',
+                data_provider=GamesmanClassic,
+                data_provider_game_id='hadron',
+                data_provider_variant_id=1,
                 gui='v3'),
         },
         gui='v3'),
