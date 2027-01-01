@@ -1582,12 +1582,13 @@ games = {
                 data_provider_game_id='onitama',
                 data_provider_variant_id=1,
                 gui='v3'),
-            '4x4': Variant(
-                name='4x4',
-                data_provider=GamesmanClassic,
-                data_provider_game_id='onitama',
-                data_provider_variant_id=3,
-                gui='v3')
+            # Hidden until the solved 4x4 data is on nyc.
+            # '4x4': Variant(
+            #     name='4x4',
+            #     data_provider=GamesmanClassic,
+            #     data_provider_game_id='onitama',
+            #     data_provider_variant_id=3,
+            #     gui='v3')
         },
         gui='v3'
     ),
