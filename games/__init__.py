@@ -1577,6 +1577,28 @@ games = {
         gui='v3'
     ),
 
+    'onitama': Game(
+        name='Onitama',
+        style=(GameStyle.CHASING, GameStyle.PARTISAN),
+        variants={
+            # The data provider variant id is the GamesmanClassic option number.
+            '3x4': Variant(
+                name='3x4',
+                data_provider=GamesmanClassic,
+                data_provider_game_id='onitama',
+                data_provider_variant_id=1,
+                gui='v3'),
+            # Hidden until the solved 4x4 data is on nyc.
+            # '4x4': Variant(
+            #     name='4x4',
+            #     data_provider=GamesmanClassic,
+            #     data_provider_game_id='onitama',
+            #     data_provider_variant_id=3,
+            #     gui='v3')
+        },
+        gui='v3'
+    ),
+
     'othello': Game(
         name='Othello',
         style=(GameStyle.MAJORITY_CONTROL, GameStyle.PARTISAN),
