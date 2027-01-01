@@ -55,6 +55,7 @@ BREAKTHROUGH_HIDDEN = set()
 games = {
     'neutreeko': Game(
         name='Neutreeko',
+        style=(GameStyle.CONNECTION, GameStyle.REARRANGER, GameStyle.PARTISAN),
         variants={
                 '5x5': Variant(
                     name='5x5',
