@@ -53,6 +53,19 @@ BREAKTHROUGH_BOARDS = [
 BREAKTHROUGH_HIDDEN = set()
 
 games = {
+    'neutreeko': Game(
+        name='Neutreeko',
+        style=(GameStyle.CONNECTION, GameStyle.REARRANGER, GameStyle.PARTISAN),
+        variants={
+                '5x5': Variant(
+                    name='5x5',
+                    data_provider=GamesmanPy,
+                    data_provider_game_id='neutreeko',
+                    data_provider_variant_id="5x5",
+                    gui='v3')
+                },
+        is_two_player_game=True,
+        gui='v3'),        
 
     'stormyseas': Game(
         name='Stormy Seas',
