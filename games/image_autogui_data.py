@@ -42,6 +42,55 @@ get_<game>(variant_id) should return JSON of the following form:
 (Scroll all the way down for Step 2).
 
 """
+
+def get_boop(variant_id):
+    size = 4
+    board = [[i % size + 0.5, size - i // size + 0.5] for i in range(size * size)]
+    pieces = 3
+    slot_xs = [2.0, 1.0, 3.0]
+    p1_supply = [[x, 5.535] for x in slot_xs[:pieces]]
+    p2_supply = [[x, 0.465] for x in slot_xs[:pieces]]
+    kitten_buttons = [[x - 0.25, y] for x, y in board]
+    cat_buttons = [[x + 0.25, y] for x, y in board]
+    nudges = {(1, 0): (0, -0.3), (0, 1): (-0.3, 0), (1, 1): (-0.22, 0.22), (1, -1): (0.22, 0.22)}
+    line_centers = []
+    for y in range(size):
+        for x in range(size):
+            for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)):
+                if 0 <= x + 2 * dx < size and 0 <= y + 2 * dy < size:
+                    mx, my = board[(y + dy) * size + x + dx]
+                    line_centers.append([mx + nudges[(dx, dy)][0], my + nudges[(dx, dy)][1]])
+    # Turn markers at the left end of each supply tray: player 1 (bottom), player 2 (top).
+    turn_markers = [[0.35, 5.535], [0.35, 0.465]]
+
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [4, 6],
+                "centers": board + p1_supply + p2_supply + kitten_buttons + cat_buttons + line_centers + turn_markers,
+                "background": "boop/boards.svg",
+                "charImages": {
+                    "k": {"image": "boop/kitteno.svg", "scale": 0.85},
+                    "K": {"image": "boop/cato.svg", "scale": 0.85},
+                    "l": {"image": "boop/kitteng.svg", "scale": 0.85},
+                    "L": {"image": "boop/catg.svg", "scale": 0.85},
+                    "a": {"image": "boop/kittent.svg", "scale": 0.5},
+                    "b": {"image": "boop/catt.svg", "scale": 0.5},
+                    "t": {"image": "boop/turn.svg", "scale": 0.4},
+                    # Graduation choices: click a piece (g) or a line marker (h).
+                    "g": {"image": "boop/catt.svg", "scale": 0.85},
+                    "h": {"image": "boop/catt.svg", "scale": 0.4}
+                },
+                "arrowWidth": 0.06,
+                "entitiesOverArrows": False,
+                "sounds": {"x": "general/place.mp3"},
+                "animationType": "entityFade"
+            }
+        }
+    }
+
+
 def get_snakestale(variant_id):
     width, height = (5, 4) if variant_id == "lvl5" else (4, 4)
 
@@ -433,6 +482,33 @@ def get_bishoppuzzle(variant_id):
         }
     }
 
+def get_bug(variant_id):
+    return {
+        "defaultTheme": "default",
+        "themes": {
+            "default": {
+                "space": [868, 802],
+                "centers": [
+                    [261, 101], [434.2, 101], [607.4, 101],                           # row 1: 11 12 13
+                    [174.4, 251], [347.6, 251], [520.8, 251], [694.0, 251],           # row 2: 21 22 23 24
+                    [87.8, 401], [261.0, 401], [434.2, 401], [607.4, 401], [780.6, 401],  # row 3: 31 32 33 34 35
+                    [174.4, 551], [347.6, 551], [520.8, 551], [694.0, 551],           # row 4: 41 42 43 44
+                    [261.0, 701], [434.2, 701], [607.4, 701]                       # row 5: 51 52 53
+                ],
+            "background": "bug/board.svg",
+            "charImages": {
+                    "b": {"image": "bug/bhex.svg", "scale": 190},
+                    "r": {"image": "bug/rhex.svg", "scale": 190},
+                },
+                "circleButtonRadius": 30,
+                "entitiesOverArrows": True,
+                "sounds": {
+                },
+                "animationType": "simpleSlides",
+            }
+        }
+    }
+
 def get_change(variant_id):
     return {
         "defaultTheme": "basic",
@@ -671,6 +747,31 @@ def get_chungtoi(variant_id):
         }
     }
 
+def get_breakthrough(variant_id):
+    # variant_id is "3x5" (original boards) or "3x7_p2" (cols x rows, pawn
+    # rows); the board picture depends only on cols x rows.
+    size = variant_id.split('_')[0]
+    cols, rows = map(int, size.split('x'))
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [cols, rows],
+                "centers": [[0.5 + i % cols, rows - 0.5 - i // cols] for i in range(rows * cols)],  # o (first to move) on row 0, drawn at the bottom
+                "background": f"breakthrough/{size}.svg",
+                "charImages": {
+                    "x": {"image": "breakthrough/o.svg", "scale": 1},  # x is drawn blue (top)
+                    "o": {"image": "breakthrough/x.svg", "scale": 1},  # o is drawn yellow (bottom, starts)
+                },
+                "arrowWidth": 0.1,
+                "sounds": {
+                    "x": "general/slide.mp3",
+                },
+                "animationType": "simpleSlides",
+            }
+        }
+    }
+
 def get_clobber(variant_id):
     def get_theme(cols, rows):
         return {
@@ -697,6 +798,44 @@ def get_clobber(variant_id):
         case '3x6': return get_theme(3, 6)
         case '5x3': return get_theme(5, 3)
         case '5x4': return get_theme(5, 4)
+
+def get_clusterfuss(variant_id):
+    # Variant ids are '<rows>x<cols>', or '<rows>x<cols>-misere' for the misere
+    # variant, which plays on the same board and so uses the same SVG.
+    # Centers are the cells in row-major order
+    # from the top-left, matching GamesmanPy clusterfuss.py, listed twice: the
+    # position string has a second layer of rows * cols characters where 's'
+    # rings the checker selected by the first click of a two-click capture.
+    # Keeping the ring in its own layer leaves the checker's own character
+    # unchanged, so simpleSlides still slides it on the capture. The last
+    # center is the pass-turn button (as in Othello) in a 0.7-high strip below
+    # the board, for a player with no legal move.
+    # Player 1 (x, Blue in GamesmanPy) moves first.
+    size = variant_id.removesuffix('-misere')
+    rows, cols = map(int, size.split('x'))
+    cells = [[0.5 + i % cols, 0.5 + i // cols] for i in range(rows * cols)]
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [cols, rows + 0.7],
+                "centers": cells + cells + [[cols / 2, rows + 0.35]],
+                "background": f"clusterfuss/{size}.svg",
+                "charImages": {
+                    "x": {"image": "general/bluepiece.svg", "scale": 0.8},
+                    "o": {"image": "general/redpiece.svg", "scale": 0.8},
+                    "s": {"image": "clusterfuss/selected.svg", "scale": 0.8},
+                    "P": {"image": "othello/P.svg", "scale": 0.6},
+                },
+                "circleButtonRadius": 0.15,
+                "arrowWidth": 0.1,
+                "sounds": {
+                    "x": "general/slideThenRemove.mp3",
+                },
+                "animationType": "simpleSlides",
+            }
+        }
+    }
 
 def get_clock_solitaire(variant_id):
     scale = 1
@@ -1046,6 +1185,65 @@ def get_fivefieldkono(variant_id):
         }
     }
 
+def get_fjords(variant_id):
+    # 5x5 triangular grid: even rows are shifted right by half a cell and
+    # rows are sqrt(3)/2 apart, so every edge is one unit long.
+    row_height = 0.8660254
+    vertex_centers = [
+        [i % 5 + 0.5 + (0.5 if (i // 5) % 2 == 0 else 0), 0.5 + (i // 5) * row_height]
+        for i in range(25)
+    ]
+    # Shaded stones for pieces and small dots for move buttons, so buttons
+    # (filled with the flat turn color when hints are off) never look like pieces.
+    char_images = {
+        "B": {"image": "general/bluepiece.svg", "scale": 0.8},
+        "R": {"image": "general/redpiece.svg", "scale": 0.8},
+    }
+
+    if variant_id == "regular":
+        centers = vertex_centers
+        background = "fjords/regular.svg"
+    else:
+        # Random boards draw edges and empty vertices from the position
+        # string: one center per possible grid edge (its midpoint), then the
+        # 25 vertices. Edge order must match Fjords._grid_edge_slots in
+        # GamesmanPy: every grid edge (i, j) with i < j, sorted.
+        edges = []
+        for i in range(25):
+            row, col = divmod(i, 5)
+            down_diagonal = col + 1 if row % 2 == 0 else col - 1
+            for ncol, nrow in [(col + 1, row), (col, row + 1), (down_diagonal, row + 1)]:
+                if 0 <= ncol < 5 and nrow < 5:
+                    edges.append((i, nrow * 5 + ncol))
+        edge_centers = [
+            [(vertex_centers[i][0] + vertex_centers[j][0]) / 2, (vertex_centers[i][1] + vertex_centers[j][1]) / 2]
+            for i, j in sorted(edges)
+        ]
+        centers = edge_centers + vertex_centers
+        background = "fjords/blank.svg"
+        char_images = {
+            **char_images,
+            "o": {"image": "fjords/vertex.svg", "scale": 1},
+            "h": {"image": "fjords/edge_h.svg", "scale": 1},
+            "r": {"image": "fjords/edge_r.svg", "scale": 1},
+            "l": {"image": "fjords/edge_l.svg", "scale": 1},
+        }
+
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [5.5, 1 + 4 * row_height],
+                "centers": centers,
+                "background": background,
+                "charImages": char_images,
+                "circleButtonRadius": 0.13,
+                "sounds": {"x": "general/place.mp3"},
+                "animationType": "entityFade",
+            }
+        }
+    }
+
 def get_flowfree(variant_id):
     return {
         "defaultTheme": "regular",
@@ -1259,6 +1457,108 @@ def get_towersofhanoi(variant_id):
                 "arrowWidth": 1,
                 "sounds": {"x": "general/slideThenRemove.mp3"},
                 "animationType": "simpleSlides"
+            }
+        }
+    }
+
+def get_hadron(variant_id):
+    # 'regular' is the standard 5x5 board (GamesmanClassic option 5). The
+    # themes also support a '3x3' variant (GamesmanClassic option 1), which can
+    # be registered in games/__init__.py once the server has its database.
+    n = 3 if variant_id == "3x3" else 5
+    centers = [[i % n + 0.5, n - 1 - i // n + 0.5] for i in range(n * n)]
+
+    # All Hadron themes use only standard Image AutoGUI fields; their effects
+    # live in the SVG and sound files:
+    # - Each piece SVG carries its own CSS landing animation, which plays when
+    #   GamesmanUni draws a newly placed piece. That is why these themes set no
+    #   animationType: a fade would draw the piece twice.
+    # - Hadron's move buttons use the token "-" (A_-_<cell>_<sound>), so the
+    #   "-" image is the Move Value dot. It is drawn as GamesmanUni's
+    #   MoveButtonSVG, which colours it by move value and shades it by
+    #   remoteness. A transparent square in the dot SVG makes the whole cell
+    #   clickable. "-" never appears in a position string, so it is never drawn
+    #   as a piece.
+    # - Sounds are keyed by the colour that moved (the last character of the
+    #   move string).
+
+    # Sculpted Clay: volumetric clay pieces on a green clay "grass" board. A
+    # placed piece falls, its base squashes first and its top a beat later,
+    # then both recover. Blue = aqua from Clay's logo; Red = orange-red. Pieces
+    # are 1.08 cells wide and stay inside their cells while landing. Move Value
+    # dots are large and full colour on a white disc.
+    sculpted_clay = {
+        "space": [n, n],
+        "centers": centers,
+        "background": f"hadron/clay/board{n}-grass.svg",
+        "charImages": {
+            "r": {"image": "hadron/clay/red.svg", "scale": 1.08},
+            "b": {"image": "hadron/clay/blue.svg", "scale": 1.08},
+            "-": {"image": "hadron/clay/dot.svg", "scale": 1}
+        },
+        # Red = liquid bubble, Blue = funny slide (Mixkit). Each file starts
+        # with a short silence so the sound begins when the clay touches the
+        # board.
+        "sounds": {
+            "r": "hadron/red-mixkit-liquid-bubble-3000-contact.wav",
+            "b": "hadron/blue-mixkit-funny-video-game-slide-2888-contact.wav"
+        }
+    }
+
+    # Pebble · Coral & Cobalt: matte soft-clay tiles with a soft landing.
+    pebble = {
+        "space": [n, n],
+        "centers": centers,
+        "background": f"hadron/pebble/board{n}.svg",
+        "charImages": {
+            "r": {"image": "hadron/pebble/coral-cobalt-red.svg", "scale": 1},
+            "b": {"image": "hadron/pebble/coral-cobalt-blue.svg", "scale": 1},
+            "-": {"image": "hadron/pebble/dot.svg", "scale": 1}
+        },
+        "sounds": {"r": "ttt/X.mp3", "b": "ttt/O.mp3"}
+    }
+
+    # Living Glass: a translucent board with recessed cells and domed tiles
+    # that settle with a light spring. Sounds are the reverse of Sculpted
+    # Clay: Blue = liquid bubble, Red = funny slide.
+    living_glass = {
+        "space": [n, n],
+        "centers": centers,
+        "background": f"hadron/glass/board{n}.svg",
+        "charImages": {
+            "r": {"image": "hadron/glass/red.svg", "scale": 1},
+            "b": {"image": "hadron/glass/blue.svg", "scale": 1},
+            "-": {"image": "hadron/glass/dot.svg", "scale": 1}
+        },
+        "sounds": {
+            "b": "hadron/red-mixkit-liquid-bubble-3000-contact.wav",
+            "r": "hadron/blue-mixkit-funny-video-game-slide-2888-contact.wav"
+        }
+    }
+
+    return {
+        "defaultTheme": "Sculpted Clay",
+        "themes": {
+            "Sculpted Clay": sculpted_clay,
+            "Pebble · Coral & Cobalt": pebble,
+            "Living Glass": living_glass,
+            "regular": {
+                "space": [n, n],
+                # Character i of the position string is cell i, A1 to E5 row
+                # by row; row 1 is drawn at the bottom, as in the text interface.
+                "centers": [[i % n + 0.5, n - 1 - i // n + 0.5] for i in range(n * n)],
+                "background": f"hadron/{n}x{n}grid.svg",
+                # A placed tile colours its whole cell. The grid is drawn
+                # again over the tiles so the lines stay visible.
+                "charImages": {
+                    "r": {"image": "hadron/red.svg", "scale": 1.01},
+                    "b": {"image": "hadron/blue.svg", "scale": 1.01}
+                },
+                "foreground": f"hadron/{n}x{n}grid.svg",
+                "circleButtonRadius": 0.22,
+                # one placement sound per player, as in Tic-Tac-Toe
+                "sounds": {"r": "ttt/X.mp3", "b": "ttt/O.mp3"},
+                "animationType": "entityFade"
             }
         }
     }
@@ -1477,7 +1777,51 @@ def get_joust(variant_id):
             }
         }
     }
-    
+
+
+def get_kaninariebi(variant_id):
+    dimensions = {'3x5': (3, 5), '4x5': (4, 5), '5x3': (5, 3)}.get(variant_id)
+    if dimensions is None:
+        return None
+    rows, cols = dimensions
+    # Every board is centered in a square area so all variants display with
+    # the same overall shape, with the action buttons in a row below it.
+    size = max(rows, cols)
+    x_offset, y_offset = (size - cols) / 2, (size - rows) / 2
+    # Row-major board indices agree with both game implementations. Reserve
+    # the next five centers in GamesmanPy's UP, DOWN, YES, NO, END order.
+    centers = [[x_offset + col + 0.5, y_offset + row + 0.5]
+               for row in range(rows) for col in range(cols)]
+    centers += [[size * fraction, size + 0.6]
+                for fraction in (0.1, 0.3, 0.5, 0.7, 0.9)]
+    return {
+        "defaultTheme": "standard",
+        "themes": {
+            "standard": {
+                "space": [size, size + 1.2],
+                "centers": centers,
+                "background": f"kaninariebi/board-{rows}x{cols}.svg",
+                "charImages": {
+                    "C": {"image": "kaninariebi/p1-crab.svg", "scale": 0.8},
+                    "S": {"image": "kaninariebi/p1-shrimp.svg", "scale": 0.8},
+                    "c": {"image": "kaninariebi/p2-crab.svg", "scale": 0.8},
+                    "s": {"image": "kaninariebi/p2-shrimp.svg", "scale": 0.8},
+                    **{token: {"image": f"kaninariebi/{action}.svg", "scale": size * 0.16}
+                       for token, action in zip("UDYNE", ("up", "down", "yes", "no", "end"))},
+                },
+                "sounds": {
+                    "x": "kaninariebi/slide.mp3",
+                    "c": "general/slide.mp3",
+                    "p": "general/place.mp3",
+                },
+                "arrowWidth": 0.08,
+                "textButtonFontSize": 0.22,
+                "animationType": "simpleSlides",
+                "defaultAnimationWindow": [0, rows * cols],
+            }
+        }
+    }
+
 def get_kayles(variant_id):
     size = int(variant_id)
     if size == 1:
@@ -2326,6 +2670,28 @@ def get_pegsolitaire(variant_id):
                 'sounds': {'x': 'general/slideThenRemove.mp3'},
                 'animationType': 'simpleSlides'
             },
+        }
+    }
+
+def get_dorvoncag(variant_id):
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [100, 100],
+                # 0: centre, 1: top-right, 2: top-left, 3: bottom-left, 4: bottom-right
+                "centers": [[50, 50], [90, 10], [10, 10], [10, 90], [90, 90]],
+                "background": "dorvoncag/board.svg",
+                "charImages": {
+                    "x": {"image": "general/bluepiece.svg", "scale": 15},
+                    "o": {"image": "general/redpiece.svg", "scale": 15}
+                },
+                "entitiesOverArrows": True,
+                "sounds": {
+                    "x": "general/slide.mp3"
+                },
+                "animationType": "simpleSlides"
+            }
         }
     }
 
@@ -3219,7 +3585,50 @@ def get_yote(variant_id):
         data_regular["centers"] = data_regular["centers"] + [[5, 5], [35, 5]]
     return data
 
-    
+
+def get_onitama(variant_id):
+    cols = 4 if variant_id == "4x4" else 3
+    board_width = 12 * cols
+    # Centers must match GamesmanClassic's monitama.c: board squares row-major from the top, then the top player's
+    # two cards and waiting card, then the bottom player's two cards and waiting card.
+    square_centers = [[6 + 12 * (i % cols), 6 + 12 * (i // cols)] for i in range(4 * cols)]
+    left, right = board_width + 10, board_width + 26
+    card_centers = [[left, 8], [right, 8], [left, 24], [left, 40], [right, 40], [right, 24]]
+
+    cards = {"h": "horse", "g": "goose", "e": "elephant", "n": "mantis", "r": "rat"}
+    card_images = {}
+    for char, card in cards.items():
+        card_images[char] = {"image": f"onitama/cards/{card}.svg", "scale": 11.5}
+        card_images[char.upper()] = {"image": f"onitama/cards/{card}-flipped.svg", "scale": 11.5}
+
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [board_width + 36, 48],
+                "centers": square_centers + card_centers,
+                "background": f"onitama/{cols}x4_board.svg",
+                "charImages": {
+                    "p": {"image": "onitama/bluepawn.svg", "scale": 10},
+                    "m": {"image": "onitama/blueking.svg", "scale": 10},
+                    "P": {"image": "onitama/redpawn.svg", "scale": 10},
+                    "M": {"image": "onitama/redking.svg", "scale": 10},
+                    "s": {"image": "onitama/selected.svg", "scale": 11.5},
+                    # Turn arrows, drawn in the empty waiting slot.
+                    "d": {"image": "onitama/arrow-down.svg", "scale": 9},
+                    "u": {"image": "onitama/arrow-up.svg", "scale": 9},
+                    **card_images,
+                },
+                "arrowWidth": 1.5,
+                "selectionFrame": "s",
+                "circleButtonRadius": 2,
+                "sounds": {"x": "general/slide.mp3"},
+                "animationType": "simpleSlides",
+            }
+        }
+    }
+
+
 def get_orbito(variant_id):
     data = {
         "defaultTheme": "regular",
@@ -3307,6 +3716,34 @@ def get_sokoban(variant_id):
         }
     }
 
+
+
+def get_rota(variant_id):
+    centers = [
+        [50.5025, 50.5025],   [100, 30],  [149.4975, 50.5025],    # 0 1 2
+        [30, 100],            [100, 100], [170, 100],             # 3 4 5
+        [50.5025, 149.4975],  [100, 170], [149.4975, 149.4975],   # 6 7 8
+    ]
+    return {
+        "defaultTheme": "regular",
+        "themes": {
+            "regular": {
+                "space": [200, 200],
+                "background": "rota/background.svg",
+                "centers": centers,
+                "charImages": {
+                    "X": {"image": "general/bluepiece.svg", "scale": 25},
+                    "O": {"image": "general/redpiece.svg", "scale": 25},
+                },
+                "arrowWidth": 2.5,
+                "sounds": {
+                    "x": "general/place.mp3",
+                },
+                "animationType": "simpleSlides",
+            }
+        }
+    }
+
 """
 ===== STEP 2 ===== 
 Add your function to the image_autogui_data_funcs dict in alphabetical order by game_id.
@@ -3323,7 +3760,10 @@ image_autogui_data_funcs = {
     "allqueenschess": get_allqueenschess,
     "baghchal": get_baghchal,
     "beeline": get_beeline,
+    "boop": get_boop,
     "bishoppuzzle": get_bishoppuzzle,
+    "breakthrough": get_breakthrough,
+    "bug": get_bug,
     "change": get_change,
     "chess": get_chess,
     "chinesecheckers": get_chinesecheckers,
@@ -3332,6 +3772,7 @@ image_autogui_data_funcs = {
     "chomp": get_chomp,
     "chopsticks": get_chopsticks,
     "clobber": get_clobber,
+    "clusterfuss": get_clusterfuss,
     "clocksolitaire": get_clock_solitaire,
     "connect4": get_connect4,
     "connect4twist": get_connect4twist,
@@ -3346,6 +3787,7 @@ image_autogui_data_funcs = {
     "euclidsgame": get_euclidsgame,
     "expantix": get_expantix,
     "fivefieldkono": get_fivefieldkono,
+    "fjords": get_fjords,
     "flowfree": get_flowfree,
     "fourfieldkono": get_fourfieldkono,
     "forestfox": get_forestfox,
@@ -3354,6 +3796,7 @@ image_autogui_data_funcs = {
     "gobbletgobblers": get_gobblet_gobblers,
     "graphgame": get_graphgame,
     "towersofhanoi": get_towersofhanoi,
+    "hadron": get_hadron,
     "hareandhounds": get_hareandhounds,
     "hashi":get_hashi,
     "hexapawn": get_hexapawn,
@@ -3362,6 +3805,7 @@ image_autogui_data_funcs = {
     "jan": get_jan,
     "jenga": get_jenga,
     "joust": get_joust,
+    "kaninariebi": get_kaninariebi,
     "kayles": get_kayles,
     "kaooa": get_kaooa, 
     "klotski": get_klotski,
@@ -3384,14 +3828,17 @@ image_autogui_data_funcs = {
     "nqueens": get_nqueens,
     "nutictactoe": get_nutictactoe,
     "oddoreven": get_oddoreven,
+    "onitama": get_onitama,
     "orbito" : get_orbito, 
     "othello": get_othello,
     "pancakes": get_pancakes,
     "pegsolitaire": get_pegsolitaire,
+    "dorvoncag": get_dorvoncag,
     "ponghauki": get_ponghauki,
     "quickchess": get_quickchess,
     "quickcross": get_quickcross,
     "quixo": get_quixo,
+    "rota" : get_rota,
     "rubikscube": get_rubikscube,
     "rubiksmagic": get_rubiksmagic,
     "rushhour": get_rushhour,

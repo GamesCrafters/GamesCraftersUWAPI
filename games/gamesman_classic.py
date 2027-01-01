@@ -1,5 +1,5 @@
 import json, requests
-from .models import DataProvider
+from .models import DataProvider, REQUEST_TIMEOUT_S
 from .multipart_handler import multipart_wrangle
 
 class GamesmanClassic(DataProvider):
@@ -10,7 +10,7 @@ class GamesmanClassic(DataProvider):
 
     def read_from_url(tempurl):
         try:
-            response = requests.get(tempurl)
+            response = requests.get(tempurl, timeout=REQUEST_TIMEOUT_S)
             response.raise_for_status()
         except Exception as err:
             print(f'Error occurred: {err}')
